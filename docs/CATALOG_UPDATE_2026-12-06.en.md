@@ -11,18 +11,20 @@ merged release or a statement of independent scientific review.
 | Measure | Public base | Candidate | Change |
 | --- | ---: | ---: | ---: |
 | Material identities | 5,184 | 5,328 | +144 |
-| Material states | 5,394 | 5,986 | +592 net |
-| Reference properties | 5,643 | 7,299 | +1,656 net |
+| Material states | 5,394 | 5,996 | +602 net |
+| Reference properties | 5,643 | 7,324 | +1,681 net |
 | Sources | 138 | 208 | +70 |
 
-The property change consists of 1,681 added records, 2,355 revised records,
-and 25 removed records. The overlay uses five category shards, each smaller
+The property change consists of 1,681 added records and 2,355 revised records.
+The 25 records in the previously published `polymer-r74` batch are retained
+unchanged with their ten source-specific states; none of the public base
+records are deleted. The overlay uses five category shards, each smaller
 than GitHub's 100 MiB ordinary-file limit. Its manifest pins the unchanged base
 by SHA-256 and records each shard's SHA-256, record count, additions, and
 deletions.
 
 Identity changes by family are polymer +49, inorganic +75, composite +20,
-metal 0, and natural 0. Property counts change by polymer +382, inorganic
+metal 0, and natural 0. Property counts change by polymer +407, inorganic
 +859, composite +415, metal 0, and natural 0. A zero net count does not imply
 that no records in a family were revised; the reconciliation is by record ID.
 
