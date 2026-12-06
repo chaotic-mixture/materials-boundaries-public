@@ -1,0 +1,248 @@
+{
+  "schema_version": "roels_table3_viscoelastic_source_facts.v2",
+  "date": "2026-12-04",
+  "status": "source_transcription_candidate_r2_room_temperature_scope_corrected_not_applied_not_independently_rereviewed",
+  "source": {
+    "source_id": "roels_2025_soft_robotics_elastomer_framework",
+    "title": "A Standardized Framework for Elastomer Characterization in Soft Robotics",
+    "doi": "10.1002/aisy.202500699",
+    "url": "https://doi.org/10.1002/aisy.202500699",
+    "version_scope": "publisher current HTML checked 2026-12-04",
+    "locators": {
+      "stress_relaxation": "Section 3.2.1 and Table 3",
+      "compression_set": "Section 3.2.2 and Table 3",
+      "environmental_scope": "Section 3.3 says the mechanical properties described earlier were measured at room temperature; it does not explicitly bind the Section 3.1.1 numeric 20-25 C / 40-60% RH range to Table 3."
+    }
+  },
+  "candidate_identity_mapping": {
+    "fsco_bmi689": {
+      "identity_id": "mat_roels_fsco_bmi689",
+      "stress_relaxation_state_id": "state_roels_fsco_bmi689_table3_stress_relaxation",
+      "compression_set_state_id": "state_roels_fsco_bmi689_table3_compression_set"
+    },
+    "dragon_skin_20": {
+      "identity_id": "mat_roels_dragon_skin_20",
+      "stress_relaxation_state_id": "state_roels_dragon_skin_20_table3_stress_relaxation",
+      "compression_set_state_id": "state_roels_dragon_skin_20_table3_compression_set"
+    },
+    "dragon_skin_30": {
+      "identity_id": "mat_roels_dragon_skin_30",
+      "stress_relaxation_state_id": "state_roels_dragon_skin_30_table3_stress_relaxation",
+      "compression_set_state_id": "state_roels_dragon_skin_30_table3_compression_set"
+    },
+    "ecoflex_00_20": {
+      "identity_id": "mat_roels_ecoflex_00_20",
+      "stress_relaxation_state_id": "state_roels_ecoflex_00_20_table3_stress_relaxation",
+      "compression_set_state_id": "state_roels_ecoflex_00_20_table3_compression_set"
+    },
+    "ecoflex_00_30": {
+      "identity_id": "mat_roels_ecoflex_00_30",
+      "stress_relaxation_state_id": "state_roels_ecoflex_00_30_table3_stress_relaxation",
+      "compression_set_state_id": "state_roels_ecoflex_00_30_table3_compression_set"
+    },
+    "ecoflex_00_50": {
+      "identity_id": "mat_roels_ecoflex_00_50",
+      "stress_relaxation_state_id": "state_roels_ecoflex_00_50_table3_stress_relaxation",
+      "compression_set_state_id": "state_roels_ecoflex_00_50_table3_compression_set"
+    },
+    "mold_max_14nv": {
+      "identity_id": "mat_roels_mold_max_14nv",
+      "stress_relaxation_state_id": "state_roels_mold_max_14nv_table3_stress_relaxation",
+      "compression_set_state_id": "state_roels_mold_max_14nv_table3_compression_set"
+    },
+    "mold_star_30": {
+      "identity_id": "mat_roels_mold_star_30",
+      "stress_relaxation_state_id": "state_roels_mold_star_30_table3_stress_relaxation",
+      "compression_set_state_id": "state_roels_mold_star_30_table3_compression_set"
+    },
+    "filaflex_60a_white": {
+      "identity_id": "mat_roels_filaflex_60a",
+      "stress_relaxation_state_id": "state_roels_filaflex_60a_white_table3_stress_relaxation",
+      "compression_set_state_id": "state_roels_filaflex_60a_white_table3_compression_set"
+    },
+    "cheetah_white": {
+      "identity_id": "mat_roels_cheetah",
+      "stress_relaxation_state_id": "state_roels_cheetah_white_table3_stress_relaxation",
+      "compression_set_state_id": "state_roels_cheetah_white_table3_compression_set"
+    }
+  },
+  "stress_relaxation": {
+    "source_condition": {
+      "standard": "ISO 3384 source-reported basis; authors propose faster loading than its 30-120 s loading interval",
+      "specimen_shape": "cylinder",
+      "diameter_mm": "13",
+      "initial_thickness_mm": "6",
+      "compression_strain_percent": "25",
+      "loading_speed_mm_per_min": "150",
+      "isostrain_hold_time_h": "3",
+      "model": "second_order_generalized_maxwell_prony_series",
+      "temperature_context": {
+        "status": "reported_qualitative",
+        "text": "room temperature",
+        "evidence_locator": "Section 3.3: mechanical properties described earlier are measured at room temperature.",
+        "numeric_range": "not_reported_for_table_3_in_inspected_source",
+        "note": "Do not transfer the 20-25 C range from Section 3.1.1; the article does not explicitly bind that numeric range to this Table 3 test."
+      },
+      "relative_humidity": {
+        "status": "not_reported_in_inspected_source_for_table_3",
+        "note": "Do not transfer the 40-60% RH range from Section 3.1.1 without a source statement that explicitly applies it to this Table 3 test."
+      }
+    },
+    "records": [
+      {
+        "material_key": "fsco_bmi689",
+        "tau_1_s": "28",
+        "tau_2_s": "8003",
+        "E_infinity_MPa": "0.22",
+        "E_1_MPa": "0.0081",
+        "E_2_MPa": "0.0063"
+      },
+      {
+        "material_key": "dragon_skin_20",
+        "tau_1_s": "52",
+        "tau_2_s": "3183",
+        "E_infinity_MPa": "0.19",
+        "E_1_MPa": "0.0041",
+        "E_2_MPa": "0.0033"
+      },
+      {
+        "material_key": "dragon_skin_30",
+        "tau_1_s": "85",
+        "tau_2_s": "3229",
+        "E_infinity_MPa": "0.26",
+        "E_1_MPa": "0.0028",
+        "E_2_MPa": "0.0032"
+      },
+      {
+        "material_key": "ecoflex_00_20",
+        "tau_1_s": "56",
+        "tau_2_s": "3247",
+        "E_infinity_MPa": "0.033",
+        "E_1_MPa": "0.00071",
+        "E_2_MPa": "0.00031"
+      },
+      {
+        "material_key": "ecoflex_00_30",
+        "tau_1_s": "12",
+        "tau_2_s": "177",
+        "E_infinity_MPa": "0.04",
+        "E_1_MPa": "0.00053",
+        "E_2_MPa": "0.00035"
+      },
+      {
+        "material_key": "ecoflex_00_50",
+        "tau_1_s": "83",
+        "tau_2_s": "4417",
+        "E_infinity_MPa": "0.057",
+        "E_1_MPa": "0.00014",
+        "E_2_MPa": "0.00084"
+      },
+      {
+        "material_key": "mold_max_14nv",
+        "tau_1_s": "116",
+        "tau_2_s": "3481",
+        "E_infinity_MPa": "0.11",
+        "E_1_MPa": "0.0012",
+        "E_2_MPa": "0.0014"
+      },
+      {
+        "material_key": "mold_star_30",
+        "tau_1_s": "34",
+        "tau_2_s": "1864",
+        "E_infinity_MPa": "0.29",
+        "E_1_MPa": "0.0024",
+        "E_2_MPa": "0.0027"
+      },
+      {
+        "material_key": "filaflex_60a_white",
+        "tau_1_s": "211",
+        "tau_2_s": "3975",
+        "E_infinity_MPa": "1.95",
+        "E_1_MPa": "0.18",
+        "E_2_MPa": "0.18"
+      },
+      {
+        "material_key": "cheetah_white",
+        "tau_1_s": "204",
+        "tau_2_s": "3999",
+        "E_infinity_MPa": "5.61",
+        "E_1_MPa": "0.72",
+        "E_2_MPa": "0.73"
+      }
+    ]
+  },
+  "compression_set": {
+    "source_condition": {
+      "standard": "ASTM D395 source-reported",
+      "specimen_shape": "cylinder",
+      "diameter_mm": "13",
+      "initial_thickness_mm": "6",
+      "compressed_thickness_mm": "4.5",
+      "fixed_compression_percent": "25",
+      "compression_duration_h": "70",
+      "recovery_rest_time_min": "30",
+      "formula": "100 * (t0 - ti) / (t0 - tn)",
+      "replicate_count": "not_reported_in_inspected_article_text",
+      "uncertainty_type": "not_reported_in_inspected_article_text",
+      "temperature_context": {
+        "status": "reported_qualitative",
+        "text": "room temperature",
+        "evidence_locator": "Section 3.3: mechanical properties described earlier are measured at room temperature.",
+        "numeric_range": "not_reported_for_table_3_in_inspected_source",
+        "note": "Do not transfer the 20-25 C range from Section 3.1.1; the article does not explicitly bind that numeric range to this Table 3 test."
+      },
+      "relative_humidity": {
+        "status": "not_reported_in_inspected_source_for_table_3",
+        "note": "Do not transfer the 40-60% RH range from Section 3.1.1 without a source statement that explicitly applies it to this Table 3 test."
+      }
+    },
+    "records": [
+      {
+        "material_key": "fsco_bmi689",
+        "compression_set_percent": "42"
+      },
+      {
+        "material_key": "dragon_skin_20",
+        "compression_set_percent": "1"
+      },
+      {
+        "material_key": "dragon_skin_30",
+        "compression_set_percent": "2"
+      },
+      {
+        "material_key": "ecoflex_00_20",
+        "compression_set_percent": "8"
+      },
+      {
+        "material_key": "ecoflex_00_30",
+        "compression_set_percent": "6"
+      },
+      {
+        "material_key": "ecoflex_00_50",
+        "compression_set_percent": "13"
+      },
+      {
+        "material_key": "mold_max_14nv",
+        "compression_set_percent": "8"
+      },
+      {
+        "material_key": "mold_star_30",
+        "compression_set_percent": "3"
+      },
+      {
+        "material_key": "filaflex_60a_white",
+        "compression_set_percent": "22"
+      },
+      {
+        "material_key": "cheetah_white",
+        "compression_set_percent": "24"
+      }
+    ]
+  },
+  "limitations": [
+    "Source-reported summary values have not been reproduced from Zenodo raw files.",
+    "The article does not establish exact specimen counts or the meaning of any uncertainty spread for these Table 3 values in the inspected sections.",
+    "No native identity, state, property, quantity contract, or schema was changed.",
+    "Section 3.3 supports qualitative room-temperature context for the preceding mechanical properties, including Table 3; a Table 3-specific numeric temperature range and relative-humidity value remain unreported in the inspected source."
+  ]
+}

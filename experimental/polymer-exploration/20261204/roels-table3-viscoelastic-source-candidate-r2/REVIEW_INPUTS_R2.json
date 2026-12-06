@@ -1,0 +1,96 @@
+{
+  "schema_version": "roels_table3_quantity_contract_review_inputs.v2",
+  "date": "2026-12-04",
+  "status": "frozen_for_independent_read_only_rereview",
+  "scope": "Re-review R2 after the R1 finding. Compare corrected temperature scope, source values, identity/state mapping, test protocols, and quantity-contract design. Do not edit code, schema, tests, or native records; report findings for the local author to address.",
+  "source_version": {
+    "doi": "10.1002/aisy.202500699",
+    "url": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/aisy.202500699",
+    "inspection_scope": "publisher current HTML, Sections 3.2.1–3.2.2 and 3.3, Table 3, checked 2026-12-04; no byte-level page snapshot retained"
+  },
+  "review_questions": [
+    "Do all 50 fitted parameters and 10 compression-set values still match Table 3 and map to the correct ten identities?",
+    "Does R2 correctly preserve the qualitative room-temperature statement from Section 3.3 for the Table 3 mechanical results?",
+    "Does R2 correctly leave the numeric temperature range and relative humidity unknown for Table 3 rather than transferring the Section 3.1.1 20–25 °C / 40–60% RH values?",
+    "Are ISO 3384 basis and loading-speed caveat, 3 h hold, separate ASTM D395 protocol, 70 h / 30 min timing, formula, and test-state separation correct?",
+    "Are the proposed quantity units, source-derived evidence basis, typed fit-model/parameter roles, signed compression-set domain, and implementation limits compatible with current contracts?",
+    "Do candidate property-specific state IDs remain unique and unoccupied in the current native materials table?",
+    "Are all remaining unknowns and use boundaries explicit, including replicate count, uncertainty meaning, and absent Zenodo row-level reproduction?"
+  ],
+  "inputs": [
+    {
+      "path": "experimental/polymer-exploration/20261204/roels-table3-viscoelastic-source-candidate-r2/README.en.md",
+      "sha256": "0ca52ce886285408baec75a5551958a0bc92897e0d311a348f806b20af3b8751"
+    },
+    {
+      "path": "experimental/polymer-exploration/20261204/roels-table3-viscoelastic-source-candidate-r2/TABLE3_SOURCE_FACTS_R2.json",
+      "sha256": "6150a1a24ac20d7e1ae4f1b376b26fcac2aae2c3e0d5e0030a099fb9229597eb"
+    },
+    {
+      "path": "experimental/polymer-exploration/20261204/roels-table3-viscoelastic-source-candidate-r2/QUANTITY_CONTRACT_PROPOSAL_R2.en.md",
+      "sha256": "a4de84700769042719e9dc164c00aa6599ddc99c1e7532f1afeee5c00422c8f8"
+    },
+    {
+      "path": "experimental/polymer-exploration/20261204/roels-table3-viscoelastic-source-candidate-r1/INDEPENDENT_REVIEW_R1.en.md",
+      "sha256": "3e643dd270321bf266fdd128b7e919bbe1895d875c993e9ae7aa5a034b2753f9"
+    },
+    {
+      "path": "experimental/polymer-exploration/20261204/roels-dataset-intended-use-metadata-recheck-r1/README.en.md",
+      "sha256": "e5b551c634f6c6eea9fd5bd55591092e48b5634ba8be09d133cc5a08ca977b55"
+    },
+    {
+      "path": "materials_boundaries/data/materials.json",
+      "sha256": "efe0e47375039b413305b4bf05ce82ba44fede9066ee416027edc45d918838c8"
+    },
+    {
+      "path": "materials_boundaries/data/reference_properties.json",
+      "sha256": "ca57a19a67c8e1c182e3426b0896763260417016f2fdb8d56802f824e777ad0d"
+    },
+    {
+      "path": "materials_boundaries/data/sources.json",
+      "sha256": "9bced23a6228ef39711399f56c949a74ac14da68f40923c7c9fd717849fd3ab8"
+    },
+    {
+      "path": "materials_boundaries/material_references.py",
+      "sha256": "54578354befacefd812edc39a5530ce61597a4318eb42e86a4c9934261baa127"
+    },
+    {
+      "path": "materials_boundaries/database.py",
+      "sha256": "625960ef1c0d07f453ccca245749d48595c76c851d7c548379d4244c39b8d7b1"
+    },
+    {
+      "path": "materials_boundaries/i18n.py",
+      "sha256": "603513bfa9a8ff5111cc40047a34c33b2d9352a2447def87e860de444a8e2d9d"
+    },
+    {
+      "path": "materials_boundaries/material_presentation.py",
+      "sha256": "08c75f006e2d3ae57257a76845e16779d836a819b3ac9d3dfe74c336b16402fa"
+    },
+    {
+      "path": "schemas/reference_properties.schema.json",
+      "sha256": "acad69a19be7fe14396e3a75a2ca07a56a6a5389ce4da4660e29d971e8630113"
+    },
+    {
+      "path": "docs/DATABASE_FORMAT.md",
+      "sha256": "321e9a854c7cae7363e7920d424e30375b0168ba488f43e7f750898dc87f14bb"
+    },
+    {
+      "path": "docs/POLYMER_DATA_GUIDE.en.md",
+      "sha256": "4f2983014401551a4901a0da5eec7b56dde83379a598263b772b34a88f04a7ac"
+    },
+    {
+      "path": "experimental/polymer-exploration/20261203/roels-soft-robotics-elastomer-contract-implementation-r1/IMPLEMENTATION_SCOPE_R1.en.md",
+      "sha256": "dc429791d23c89f6d77fc5411d2f02c92f0ceef9678871864c76c2f3244a6e98"
+    },
+    {
+      "path": "experimental/polymer-exploration/20261203/roels-soft-robotics-elastomer-contract-implementation-r1/INDEPENDENT_REVIEW_R1.en.md",
+      "sha256": "db53dc2870de436cb4165fba7817ea71b90c2e2044ad8e164186c6ab8816d5d9"
+    }
+  ],
+  "limitations": [
+    "The publisher page was not archived or hashed.",
+    "Zenodo raw archives and inner files remain uninspected.",
+    "The manifest freezes local inputs only; it is not independent review or native acceptance.",
+    "No tests or CI were run for this candidate."
+  ]
+}
