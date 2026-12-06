@@ -25,13 +25,27 @@ def index(rows, label):
     return result
 
 
+def _read_native_tables(directory):
+    """Read native tables from a directory, including an optional property overlay."""
+    from .catalog import _read_reference_resource
+    directory = Path(directory)
+    return {
+        'materials': _read_reference_resource('materials', data_dir=directory),
+        'reference_properties': _read_reference_resource('reference_properties', data_dir=directory),
+        'sources': json.loads((directory / 'sources.json').read_bytes()),
+    }
+
+
 class Database:
     """Load three tables once; validate joins without running history replay."""
 
     def __init__(self, data=None):
-        self.data = deepcopy(data) if data is not None else {
-            name: json.loads(files('materials_boundaries').joinpath('data').joinpath(name+'.json').read_bytes())
-            for name in TABLES}
+        if data is None:
+            # Use the same canonical loader as queries so property shards are
+            # included in the database snapshot and its referential checks.
+            from .catalog import read_catalog
+            data = {name: read_catalog(name) for name in TABLES}
+        self.data = deepcopy(data)
         materials = self.data['materials']
         self.identities = index(materials['identities'], 'identities')
         self.grades = index(materials['grades'], 'grades')
@@ -299,7 +313,7 @@ def main():
         print(json.dumps(result, ensure_ascii=False))
         return
     def from_directory(path):
-        return Database({name: json.loads((path / (name+'.json')).read_bytes()) for name in TABLES})
+        return Database(_read_native_tables(path))
     database = from_directory(args.data_dir) if args.data_dir else Database()
     if args.action == 'validate-update':
         if not args.before:

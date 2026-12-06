@@ -51,6 +51,29 @@ Native table contracts: [materials](../schemas/materials.schema.json),
 properties omitted by a filtered export: the export preserves the original state,
 not a rewritten subset of its scientific record.
 
+## Large property tables
+
+The packaged property table may use a checked overlay when the full JSON table
+would exceed GitHub's regular-file limit. `reference_properties.json` remains
+the immutable base table. `reference_properties.shards.json` pins its SHA-256
+and lists the overlay shards, each with its own SHA-256 and record count. The
+loader applies replacements in place, removes the manifest's deleted IDs, and
+appends new records in the recorded order. A base or shard digest, identifier,
+or count mismatch stops loading with an error; shards are never silently
+skipped.
+
+Use `read_catalog("reference_properties")`, the database CLI, or `Database()`
+to access the complete merged table. Do not read the base JSON file directly as
+the current catalog when a shard manifest is present. `Database()` fingerprints
+the merged canonical table, so query exports, snapshot verification, summaries
+and validation all use the same records. A native table directory accepted by
+`validate-update` may contain the same base, manifest and shard files; an older
+directory containing only `reference_properties.json` remains supported.
+
+Shard files are ordinary `data/*.json` package data. This keeps installed
+packages self-contained and preserves the unchanged base file for historical
+snapshot and checksum references.
+
 The [export envelope schema](../schemas/database-record.schema.json) checks the
 wrapper fields and review types. It deliberately does not replace the linked
 native table schemas or scientific contract checks for nested data.

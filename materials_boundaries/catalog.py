@@ -1,6 +1,8 @@
 """Read immutable packaged records. Textual formulas are never executed."""
 from importlib.resources import files
+from hashlib import sha256
 import json
+import re
 
 
 def read_catalog(name: str) -> dict:
@@ -250,12 +252,117 @@ def _query_material_catalog(kind: str, **filters) -> dict:
     return catalog
 
 
-def _read_reference_resource(name: str) -> dict:
+def _read_reference_resource(name: str, *, data_dir=None) -> dict:
     """Read only the new lane's resources with strict JSON lexical checks."""
     from .validation import _unique_pairs, _reject_constant, _strict_float, _strict_int
     if name not in {"materials", "reference_properties", "material_locales"}:
         raise ValueError(f"unknown reference resource: {name}")
-    text = files("materials_boundaries").joinpath("data", name + ".json").read_text(encoding="utf-8")
-    return json.loads(text, object_pairs_hook=_unique_pairs,
+    resource = (files("materials_boundaries").joinpath("data", name + ".json")
+                if data_dir is None else data_dir / (name + ".json"))
+    raw = resource.read_bytes()
+    catalog = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_pairs,
                       parse_constant=_reject_constant,
                       parse_float=_strict_float, parse_int=_strict_int)
+    if name == "reference_properties":
+        catalog = _apply_reference_property_shards(
+            catalog, raw, resource.parent, _unique_pairs, _reject_constant,
+            _strict_float, _strict_int)
+    return catalog
+
+
+def _apply_reference_property_shards(base: dict, base_bytes: bytes, data_dir,
+                                     unique_pairs, reject_constant,
+                                     strict_float, strict_int) -> dict:
+    """Apply the checked, append/update/delete overlay for a large property table."""
+    manifest_path = data_dir.joinpath("reference_properties.shards.json")
+    if not manifest_path.is_file():
+        return base
+
+    def parse(raw: bytes, label: str) -> dict:
+        try:
+            value = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_pairs,
+                               parse_constant=reject_constant,
+                               parse_float=strict_float, parse_int=strict_int)
+        except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+            raise ValueError(f"invalid reference-properties shard {label}: {exc}") from exc
+        if not isinstance(value, dict):
+            raise ValueError(f"invalid reference-properties shard {label}: expected object")
+        return value
+
+    manifest = parse(manifest_path.read_bytes(), manifest_path.name)
+    if manifest.get("format") != "reference-properties-shards/1":
+        raise ValueError("unsupported reference-properties shard manifest")
+    if manifest.get("base_file") != "reference_properties.json":
+        raise ValueError("reference-properties shard base file is not canonical")
+    if manifest.get("base_sha256") != sha256(base_bytes).hexdigest():
+        raise ValueError("reference-properties shard base digest mismatch")
+
+    base_rows = base.get("records")
+    if not isinstance(base_rows, list) or len(base_rows) != manifest.get("base_record_count"):
+        raise ValueError("reference-properties shard base record count mismatch")
+    base_by_id = {}
+    for row in base_rows:
+        identifier = row.get("id") if isinstance(row, dict) else None
+        if not isinstance(identifier, str) or not identifier or identifier in base_by_id:
+            raise ValueError("reference-properties base has a missing or duplicate ID")
+        base_by_id[identifier] = row
+
+    upserts = {}
+    shards = manifest.get("shards")
+    if not isinstance(shards, list):
+        raise ValueError("reference-properties shard manifest has an invalid shard list")
+    for shard in shards:
+        if not isinstance(shard, dict):
+            raise ValueError("invalid reference-properties shard entry")
+        filename = shard.get("file")
+        if not isinstance(filename, str) or not re.fullmatch(
+                r"reference_properties\.shard\.[a-z0-9_-]+\.\d{4}\.json", filename):
+            raise ValueError("invalid reference-properties shard filename")
+        shard_path = data_dir.joinpath(filename)
+        shard_bytes = shard_path.read_bytes()
+        if shard.get("sha256") != sha256(shard_bytes).hexdigest():
+            raise ValueError(f"reference-properties shard digest mismatch: {filename}")
+        shard_catalog = parse(shard_bytes, filename)
+        if shard_catalog.get("schema_version") != base.get("schema_version"):
+            raise ValueError(f"reference-properties shard schema mismatch: {filename}")
+        rows = shard_catalog.get("records")
+        if not isinstance(rows, list) or len(rows) != shard.get("record_count"):
+            raise ValueError(f"reference-properties shard record count mismatch: {filename}")
+        for row in rows:
+            identifier = row.get("id") if isinstance(row, dict) else None
+            if not isinstance(identifier, str) or not identifier or identifier in upserts:
+                raise ValueError("reference-properties shards have a missing or duplicate ID")
+            upserts[identifier] = row
+
+    deleted = manifest.get("deleted_ids")
+    additions = manifest.get("addition_order")
+    if (not isinstance(deleted, list)
+            or any(not isinstance(item, str) or not item for item in deleted)
+            or len(deleted) != len(set(deleted))):
+        raise ValueError("invalid reference-properties deleted ID list")
+    if (not isinstance(additions, list)
+            or any(not isinstance(item, str) or not item for item in additions)
+            or len(additions) != len(set(additions))):
+        raise ValueError("invalid reference-properties addition order")
+    if set(deleted) & set(upserts) or not set(deleted) <= set(base_by_id):
+        raise ValueError("reference-properties delete list conflicts with base or upserts")
+    if set(additions) != (set(upserts) - set(base_by_id)):
+        raise ValueError("reference-properties addition order does not match shard records")
+    if manifest.get("upsert_record_count") != len(upserts):
+        raise ValueError("reference-properties shard upsert count mismatch")
+    if manifest.get("deleted_record_count") != len(deleted):
+        raise ValueError("reference-properties shard delete count mismatch")
+
+    records = []
+    for row in base_rows:
+        identifier = row["id"]
+        if identifier in deleted:
+            continue
+        records.append(upserts.pop(identifier, row))
+    for identifier in additions:
+        records.append(upserts.pop(identifier))
+    if upserts:
+        raise ValueError("reference-properties shard contains unaccounted records")
+    if len(records) != manifest.get("result_record_count"):
+        raise ValueError("reference-properties shard result count mismatch")
+    return {**base, "records": records}

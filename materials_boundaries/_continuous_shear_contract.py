@@ -5,11 +5,16 @@ import json
 
 QUANTITY = "source_reported_continuous_shear_viscosity"
 UNIT = "Pa_s_continuous_shear_viscosity"
+RESIN_BASIS = "source_resin_rheology_context"
+SOLUTION_BASIS = "source_solution_or_ink_rheology_context"
 FACT_FIELDS = ("rheometer_and_geometry", "temperature_and_sweep_protocol", "shear_protocol",
                "measurement_and_reduction", "sample_preparation_conditioning",
                "replicate_and_piece_relationship", "instrument_corrections", "hardener_and_reaction_context")
+SOLUTION_CONTEXT_FIELDS = ("sample_form", "solvent_medium", "polymer_solids_content")
 LABEL_KEYS = ("code_" + QUANTITY, "continuous_shear_definition", "continuous_shear_reference_notice",
-              "shear_rate", "shear_temperature", *("continuous_shear_" + n for n in FACT_FIELDS))
+              "shear_rate", "shear_temperature", *("continuous_shear_" + n for n in FACT_FIELDS),
+              "continuous_shear_solution_or_ink_context",
+              *("continuous_shear_" + n for n in SOLUTION_CONTEXT_FIELDS))
 
 
 def schema_branch(definitions, base, *, text, obj, array, ref):
@@ -25,13 +30,22 @@ def schema_branch(definitions, base, *, text, obj, array, ref):
     definitions["continuous_shear_cell"] = obj({
         "table_id": cell_text, "row_key": cell_text, "column_key": cell_text, "evidence": evidence,
     })
-    definitions["continuous_shear_definition"] = obj({
+    definitions["continuous_shear_solution_or_ink_context"] = obj({
+        **{n: ref("continuous_shear_fact") for n in SOLUTION_CONTEXT_FIELDS},
+        "evidence": evidence,
+        "notes": text,
+    })
+    common_definition = {
         "basis": {"const": "source_reported_continuous_shear_viscosity"},
-        "state_basis": {"const": "source_resin_rheology_context"},
         "source_result_cell": ref("continuous_shear_cell"),
         **{n: ref("continuous_shear_fact") for n in FACT_FIELDS},
         "evidence": evidence, "notes": text,
-    })
+    }
+    definitions["continuous_shear_definition"] = {"oneOf": [
+        obj({**common_definition, "state_basis": {"const": RESIN_BASIS}}),
+        obj({**common_definition, "state_basis": {"const": SOLUTION_BASIS},
+             "solution_or_ink_context": ref("continuous_shear_solution_or_ink_context")}),
+    ]}
     nonnegative = {"type": "string", "maxLength": 49,
         "pattern": r"^(?:0|[1-9][0-9]{0,23})(?:\.[0-9]{1,24})?(?![\s\S])"}
     positive = {**nonnegative,
@@ -94,6 +108,24 @@ def validate(prop, fail, numeric_token_matches, validate_temperature):
         reported = fact.get("status") == "reported"
         if reported and not fact["text"].strip(): fail(prop["id"], "reported shear facts require text")
         require(fact, ("method", "condition") if reported or name == "definition" else ("condition",))
+    basis = definition["state_basis"]
+    solution_context = definition.get("solution_or_ink_context")
+    if basis == SOLUTION_BASIS:
+        if solution_context is None:
+            fail(prop["id"], "solution/ink rheology requires an explicit sample context")
+        if solution_context["sample_form"]["status"] != "reported":
+            fail(prop["id"], "solution/ink rheology requires a source-reported sample form")
+        for name in SOLUTION_CONTEXT_FIELDS:
+            fact = solution_context[name]
+            if not fact["notes"].strip():
+                fail(prop["id"], "solution/ink context facts require scope notes")
+            reported = fact.get("status") == "reported"
+            if reported and not fact["text"].strip():
+                fail(prop["id"], "reported solution/ink context facts require text")
+            require(fact, ("method", "condition") if reported else ("condition",))
+        require(solution_context, ("method", "condition"))
+    elif basis == RESIN_BASIS and solution_context is not None:
+        fail(prop["id"], "resin rheology cannot carry solution/ink context")
     if prop["conditions"]["direction"]["status"] == "not_applicable":
         fail(prop["id"], "scalar viscosity does not establish direction inapplicability")
     cell = definition["source_result_cell"]
@@ -133,10 +165,23 @@ def guard_cell(prop, seen):
 
 def validate_state_context(prop, state):
     if prop["quantity"] != QUANTITY: return
-    # This initial role is scoped to source resin rheology, not cured specimens.
-    if state["state"]["temper_or_heat_treatment"]["status"] in ("reported", "not_applicable"):
-        raise ValueError(prop["id"] + ": resin rheology cannot inherit a cured specimen heat treatment")
     definition = prop["continuous_shear_definition"]
+    basis = definition["state_basis"]
+    if basis == SOLUTION_BASIS:
+        product_form = state["state"]["product_form"]
+        context = definition["solution_or_ink_context"]
+        if product_form["status"] != "reported":
+            raise ValueError(prop["id"] + ": solution/ink rheology requires a reported state product form")
+        if context["sample_form"]["text"].strip().casefold() not in product_form["text"].strip().casefold():
+            raise ValueError(prop["id"] + ": solution/ink sample form must agree with the linked material state")
+        source, document = prop["source_id"], prop["source_document"]["url"]
+        if not any(e["source_id"] == source and e["url"] == document
+                   and {"state", "condition"} <= set(e["supports"])
+                   for e in product_form["evidence"]):
+            raise ValueError(prop["id"] + ": solution/ink product form must cite the property's primary source")
+    elif state["state"]["temper_or_heat_treatment"]["status"] in ("reported", "not_applicable"):
+        # Resin basis is not a cured-specimen or heat-treatment context.
+        raise ValueError(prop["id"] + ": resin rheology cannot inherit a cured specimen heat treatment")
     if definition["sample_preparation_conditioning"]["status"] != "reported":
         for name in ("processing", "conditioning"):
             if state["state"][name]["status"] in ("reported", "not_applicable"):

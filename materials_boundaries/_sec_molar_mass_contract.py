@@ -180,26 +180,131 @@ def validate(prop, identity=None, sources=None):
                     and record['license']['status'] != 'explicit_reuse_license_verified'):
                 fail('reported original reuse license requires verified registered original rights')
     else:
-        sid, url = source, document;require(original, ('condition',))
+        sid, url = source, document
+        if origin['status'] != 'explicitly_reproduced_from_cited_work':
+            require(original, ('condition',))
+
+    def linked_unknown_fact(item, linked_sources, required_roles=('condition',)):
+        if item['status'] == 'reported':
+            fail('linked unknown-fact path cannot report a fact')
+        if not item['notes'].strip():fail('SEC provenance needs scope notes')
+        valid = False
+        for evidence in item['evidence']:
+            record = linked_sources.get(evidence['source_id'])
+            if record is None or evidence['url'] not in record['urls']:
+                continue
+            if all(role in evidence['supports'] for role in required_roles):
+                valid = True
+                break
+        if not valid:
+            fail('unknown SEC fact needs registered linked-source evidence with its required role')
+
+    # A reproduced result may cite an independently registered original source
+    # even when exact original-cell identity and protocol equivalence remain
+    # unknown. Gate this narrowly on DOI + source registry + row lineage; it
+    # does not turn any unknown into a reported fact.
+    reproduced_lineage = False
+    original_source = None
+    linked_sources = {}
+    if origin['status'] == 'explicitly_reproduced_from_cited_work' and ref is not None and sources is not None:
+        matches = [record for record in sources.values()
+                   if (record.get('doi') or '').casefold() == ref['doi'].casefold()]
+        if len(matches) != 1:
+            fail('reproduced SEC origin DOI must resolve to exactly one registered source')
+        original_source = matches[0]
+        original_sid = original_source['id']
+        property_source = sources.get(source)
+        if (original_sid == source or property_source is None
+                or (property_source.get('doi') or '').casefold() == ref['doi'].casefold()):
+            fail('reproduced SEC origin must be distinct from the property primary source')
+        lineage_columns = {
+            MOMENTS[0]: ('mw',),
+            MOMENTS[1]: ('mn',),
+            DISPERSITY: ('dm',),
+        }[prop['quantity']]
+        lineage = [entry for entry in original['evidence']
+                   if entry['source_id'] == original_sid
+                   and entry['url'] in original_source['urls']
+                   and {'reported_value', 'classification'}.issubset(entry['supports'])
+                   and 'table 2' in entry['locator'].casefold()
+                   and 'day 39' in entry['locator'].casefold()
+                   and any(column in entry['locator'].casefold() for column in lineage_columns)]
+        reproduced_lineage = bool(lineage)
+        if not reproduced_lineage:
+            fail('reproduced SEC origin requires registered Table 2/day-39/property-column lineage evidence')
+        if not original['notes'].strip():fail('SEC provenance needs scope notes')
+        # Every non-reported fact can retain uncertainty evidence from either
+        # linked document, but only when the evidence role and registered URL
+        # are valid. Reported facts continue through the strict same-source
+        # path below.
+        linked_sources = {source: sources.get(source), original_sid: original_source}
+    else:
+        linked_sources = {}
+
+    def source_observation(item, field):
+        roles = {
+            'value_precision': ('reported_value', 'source_discrepancy'),
+            'identity_cell': ('classification',),
+            'reuse_license': ('disclaimer',),
+        }[field]
+        if item['status'] != 'reported' or not item['text'].strip() or not item['notes'].strip():
+            fail('SEC source observation needs reported text and scope notes')
+        if not any(e['source_id'] == original_source['id']
+                   and e['url'] in original_source['urls']
+                   and all(role in e['supports'] for role in roles)
+                   for e in item['evidence']):
+            fail('SEC source observation lacks linked original-source evidence roles')
     if origin['status'] == 'direct_primary_report':
         if not verified or original['original_source_id'] != source or original['document_url'] != document or original['sha256'] != prop['source_document']['sha256']:
             fail('direct report must be its verified inspected original document')
         if any(original[n] != cell[n] for n in ('table_id', 'row_key', 'column_key')):
             fail('direct report original cell must equal inspected cell')
-    for item in origin['verification'].values():
+    for field, item in origin['verification'].items():
+        if not verified and reproduced_lineage and field in ('value_precision', 'identity_cell', 'reuse_license'):
+            source_observation(item, field)
+            continue
+        if (not verified and reproduced_lineage and field == 'protocol_equivalence'
+                and item['status'] != 'reported'):
+            linked_unknown_fact(item, linked_sources, ('condition',))
+            continue
+        if not verified and reproduced_lineage and field == 'protocol_equivalence':
+            fail('unverified reproduced SEC result cannot assert protocol equivalence')
         if item['status'] == 'reported' and not verified:fail('unverified original cannot assert original verification')
-        fact(item, sid if item['status'] == 'reported' else source, url if item['status'] == 'reported' else document)
+        if item['status'] != 'reported' and reproduced_lineage:
+            linked_unknown_fact(item, linked_sources, ('condition',))
+        else:
+            fact(item, sid if item['status'] == 'reported' else source, url if item['status'] == 'reported' else document)
     protocol_verified = verified and origin['verification']['protocol_equivalence']['status'] == 'reported'
     for item in definition['reported_common_context'].values():fact(item)
     for item in definition['actual_original_result_context'].values():
         if item['status'] == 'reported' and not protocol_verified:
             fail('common reproducing method cannot become actual original result conditions')
-        fact(item, sid if item['status'] == 'reported' else source, url if item['status'] == 'reported' else document)
+        if item['status'] != 'reported' and reproduced_lineage:
+            linked_unknown_fact(item, linked_sources, ('condition',))
+        else:
+            fact(item, sid if item['status'] == 'reported' else source, url if item['status'] == 'reported' else document)
     if not protocol_verified:
+        # A reproduced result may retain an individual condition as reported
+        # only when the linked original source directly ties that condition
+        # to the same identified result row. This does not establish complete
+        # protocol equivalence, original-file identity, or any other unknown
+        # condition. Conditions supported only by the reproducing article are
+        # common context and must not be promoted to the original result.
         for name, item in prop['conditions'].items():
             items = [v['fact'] for v in item] if name == 'additional_conditions' else [item]
-            if any(v['status'] in ('reported', 'not_applicable') for v in items):
-                fail('unverified original protocol requires unknown actual property conditions')
+            for condition in items:
+                if condition['status'] != 'reported':
+                    continue
+                row_linked = any(
+                    evidence['source_id'] == original_source['id']
+                    and evidence['url'] in original_source['urls']
+                    and 'condition' in evidence['supports']
+                    and 'table 2' in evidence['locator'].casefold()
+                    and 'day 39' in evidence['locator'].casefold()
+                    for evidence in condition['evidence']
+                ) if reproduced_lineage else False
+                if not row_linked:
+                    fail('unverified reproduced SEC condition needs linked original row evidence')
     basis = definition['measurement_basis']
     if basis['status'] != 'not_verified':
         if not protocol_verified or not basis['text'].strip():fail('reported reduction basis needs verified original protocol and source text')

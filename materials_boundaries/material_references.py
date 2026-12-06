@@ -17,6 +17,33 @@ from decimal import Decimal
 import json
 import re
 from urllib.parse import urlsplit
+from ._piezoelectric_contract import (
+    QUANTITY_DIMENSIONS as PIEZO_QUANTITY_DIMENSIONS,
+    UNIT_DIMENSIONS as PIEZO_UNIT_DIMENSIONS,
+    UNIT_SPELLINGS as PIEZO_UNIT_SPELLINGS,
+    PROPERTY_UNIT as PIEZO_PROPERTY_UNIT,
+    SIGNED_QUANTITIES as PIEZO_SIGNED_QUANTITIES,
+    ZERO_ALLOWED_QUANTITIES as PIEZO_ZERO_ALLOWED_QUANTITIES,
+    QUANTITIES as PIEZO_QUANTITIES,
+)
+from ._ionic_conductivity_contract import (
+    QUANTITY_DIMENSIONS as IONIC_QUANTITY_DIMENSIONS,
+    UNIT_DIMENSIONS as IONIC_UNIT_DIMENSIONS,
+    UNIT_SPELLINGS as IONIC_UNIT_SPELLINGS,
+    PROPERTY_UNIT as IONIC_PROPERTY_UNIT,
+    QUANTITIES as IONIC_QUANTITIES,
+)
+from ._electrical_conductivity_contract import (
+    QUANTITY_DIMENSIONS as ELECTRICAL_QUANTITY_DIMENSIONS,
+    UNIT_DIMENSIONS as ELECTRICAL_UNIT_DIMENSIONS,
+    UNIT_SPELLINGS as ELECTRICAL_UNIT_SPELLINGS,
+    UNIT_CODES as ELECTRICAL_UNIT_CODES,
+    QUANTITIES as ELECTRICAL_QUANTITIES,
+)
+from ._roels_table3_contract import (
+    QUANTITY_DIMENSIONS as ROELS_TABLE3_QUANTITY_DIMENSIONS,
+    UNIT_DIMENSIONS as ROELS_TABLE3_UNIT_DIMENSIONS,
+)
 
 LANGUAGES = ("en", "zh", "ja", "de")
 CATEGORIES = ("metal", "inorganic", "polymer", "composite", "natural")
@@ -26,10 +53,12 @@ THERMAL_NEW_QUANTITIES = ("mass_specific_heat_capacity", "thermal_diffusivity")
 RESPONSE_TIME_UNITS = ("s", "ms")
 WORK_UNITS = ("J/cm^3", "MJ/m^3", "J/m^3")
 QUANTITY_DIMENSIONS = {
-    "relative_density": "dimensionless",
     "source_reported_elemental_mass_content_percentage": "dimensionless",
+    "source_reported_epoxy_group_mass_fraction_percentage": "dimensionless",
     "source_reported_continuous_shear_viscosity": "pressure_time",
     "dsc_reference_normalized_crystallinity_percentage": "dimensionless",
+    "xrd_estimated_crystallinity_percentage": "dimensionless",
+    "intrinsic_permeability": "area",
     "ftir_fitted_carbonyl_band_area_ratio": "dimensionless",
     "sec_weight_average_molar_mass": "mass_per_amount",
     "sec_number_average_molar_mass": "mass_per_amount",
@@ -39,16 +68,28 @@ QUANTITY_DIMENSIONS = {
     "solvent_extraction_gel_fraction_percentage": "dimensionless",
     "oscillatory_complex_viscosity_magnitude": "pressure_time",
     "dsc_reported_melting_specific_enthalpy": "energy_per_mass",
+    "dsc_reported_crystallization_specific_enthalpy": "energy_per_mass",
     "foam_cell_geometric_anisotropy_ratio": "dimensionless",
     "foam_reaction_event_time": "time",
     "closed_cell_content_volume_percentage": "dimensionless",
     "water_absorption_volume_percentage": "dimensionless",
+    "equilibrium_moisture_sorption_capacity_mass_percentage": "dimensionless",
+    "moisture_sorption_time_to_80_percent_equilibrium": "time",
+    "tensile_modulus_moisture_fit_slope": "pressure_per_mass_percentage_point",
+    "tensile_modulus_as_produced_fit_intercept": "pressure",
+    "tensile_strength_moisture_fit_slope": "pressure_per_mass_percentage_point",
+    "tensile_strength_as_produced_fit_intercept": "pressure",
+    "equilibrium_swelling_strain_moisture_fit_slope": "dimensionless",
+    "equilibrium_swelling_strain_moisture_fit_intercept": "dimensionless",
     "tensile_extension_at_failure": "length",
+    "water_contact_angle": "plane_angle",
     "thermal_degradation_endset_temperature": "temperature",
     "crystallization_peak_temperature": "temperature",
     "thermal_response_characteristic_time": "time",
     "mass_specific_heat_capacity": "energy_per_mass_temperature",
     "thermal_diffusivity": "area_per_time",
+    "volumetric_thermal_expansion_coefficient": "temperature_inverse",
+    "linear_thermal_expansion_coefficient": "temperature_inverse",
     "volumetric_tensile_work_to_break": "energy_per_volume",
     "thermal_degradation_onset_temperature": "temperature",
     "temperature_at_specified_mass_loss": "temperature",
@@ -57,8 +98,18 @@ QUANTITY_DIMENSIONS = {
     "thermal_conductivity": "power_per_length_temperature",
     "dielectric_breakdown_strength": "electric_field",
     "mass_density": "mass_per_volume",
+    "crack_initiation_resistance_load": "force",
+    "relative_density": "dimensionless",
+    "apparent_porosity": "dimensionless",
+    "connected_porosity": "dimensionless",
     "basic_wood_density": "mass_per_volume",
     "youngs_modulus": "pressure",
+    "secant_modulus_of_elasticity": "pressure",
+    "shear_modulus": "pressure",
+    "bulk_modulus": "pressure",
+    "longitudinal_wave_velocity": "velocity",
+    "transverse_wave_velocity": "velocity",
+    "poissons_ratio": "dimensionless",
     "tensile_modulus": "pressure",
     "flexural_modulus": "pressure",
     "flexural_strength": "pressure",
@@ -69,19 +120,23 @@ QUANTITY_DIMENSIONS = {
     "glass_transition_temperature": "temperature",
     "melting_peak_temperature": "temperature",
     "elastic_modulus_unspecified": "pressure",
+    "hardness": "pressure",
+    "fracture_toughness": "stress_intensity",
     "tensile_strength": "pressure",
     "tensile_stress_at_break": "pressure",
     "tensile_yield_strength": "pressure",
     "tensile_stress_at_specified_elongation": "pressure",
+    "compressive_stress_at_specified_compression": "pressure",
     "tensile_elongation_at_break": "dimensionless",
     "flexural_elongation_at_break": "dimensionless",
     "tensile_elongation_at_strength": "dimensionless",
     "shore_a_hardness": "dimensionless",
+    "shore_00_hardness": "dimensionless",
     "slump_flow_spread": "length",
 }
 UNIT_DIMENSIONS = {
-    "percent_relative_density": "dimensionless",
     "percent_elemental_mass_content": "dimensionless",
+    "percent_epoxy_group_mass_fraction": "dimensionless",
     "Pa_s_continuous_shear_viscosity": "pressure_time",
     "percent_dsc_reference_crystallinity": "dimensionless",
     "ratio_ftir_fitted_carbonyl_areas": "dimensionless",
@@ -94,27 +149,55 @@ UNIT_DIMENSIONS = {
     "percent_solvent_extraction_gel_fraction": "dimensionless",
     "kPa_s_complex_viscosity": "pressure_time",
     "J_per_g_dsc_melting_enthalpy": "energy_per_mass",
+    "J_per_g_dsc_crystallization_enthalpy": "energy_per_mass",
     "ratio_foam_cell_geometric_anisotropy": "dimensionless",
     "percent_closed_cell_content_volume": "dimensionless",
     "percent_water_absorption_volume": "dimensionless",
+    "percent_change_from_initial_mass": "dimensionless",
+    "hour": "time",
+    "GPa_per_mass_percentage_point": "pressure_per_mass_percentage_point",
+    "MPa_per_mass_percentage_point": "pressure_per_mass_percentage_point",
+    "swelling_strain_per_mass_percentage_point": "dimensionless",
     **{u: "time" for u in RESPONSE_TIME_UNITS},
     **{u: "energy_per_mass_temperature" for u in HEAT_CAPACITY_UNITS},
     **{u: "area_per_time" for u in DIFFUSIVITY_UNITS},
     **{unit: "energy_per_volume" for unit in WORK_UNITS},
     "percent_tga_residue": "dimensionless",
     "W/(m*K)": "power_per_length_temperature", "mW/(m*K)": "power_per_length_temperature",
+    "K^-1": "temperature_inverse", "1/K": "temperature_inverse",
+    "N": "force", "mN": "force",
     "V/m": "electric_field", "kV/mm": "electric_field",
     "degC": "temperature", "K": "temperature",
     "mm": "length",
+    "degree": "plane_angle",
     "kJ/m^2": "energy_per_area", "J/m^2": "energy_per_area",
     "kN/m": "force_per_length", "N/m": "force_per_length", "N/mm": "force_per_length",
     "g/cm^3": "mass_per_volume", "kg/m^3": "mass_per_volume",
     "kg/dm^3": "mass_per_volume", "lb/in^3": "mass_per_volume",
     "MPa": "pressure", "GPa": "pressure", "N/mm^2": "pressure",
     "kN/mm^2": "pressure",
+    "m/s": "velocity", "mD": "area", "1": "dimensionless",
+    "percent": "dimensionless",
+    "percent_relative_density": "dimensionless",
+    "MPa*m^0.5": "stress_intensity",
     "percent_elongation": "dimensionless",
     "shore_a_scale": "dimensionless",
+    "shore_00_scale": "dimensionless",
 }
+QUANTITY_DIMENSIONS.update(PIEZO_QUANTITY_DIMENSIONS)
+UNIT_DIMENSIONS.update(PIEZO_UNIT_DIMENSIONS)
+QUANTITY_DIMENSIONS.update(IONIC_QUANTITY_DIMENSIONS)
+UNIT_DIMENSIONS.update(IONIC_UNIT_DIMENSIONS)
+QUANTITY_DIMENSIONS.update(ELECTRICAL_QUANTITY_DIMENSIONS)
+UNIT_DIMENSIONS.update(ELECTRICAL_UNIT_DIMENSIONS)
+QUANTITY_DIMENSIONS.update(ROELS_TABLE3_QUANTITY_DIMENSIONS)
+UNIT_DIMENSIONS.update(ROELS_TABLE3_UNIT_DIMENSIONS)
+_PIEZO_UNIT_CODES = tuple(PIEZO_UNIT_DIMENSIONS)
+POROSITY_QUANTITIES = ("apparent_porosity", "connected_porosity")
+_PIEZO_UNSIGNED_QUANTITIES = tuple(
+    quantity for quantity in PIEZO_QUANTITIES
+    if quantity not in PIEZO_SIGNED_QUANTITIES and quantity != "coercive_electric_field"
+)
 THERMAL_CONDUCTIVITY_UNITS = ("W/(m*K)", "mW/(m*K)")
 ELECTRIC_FIELD_UNITS = ("V/m", "kV/mm")
 PERCENT_ELONGATION_QUANTITIES = (
@@ -128,7 +211,7 @@ EVIDENCE_KINDS = (
 )
 NUMERICAL_UNCERTAINTIES = (
     "reported_standard_deviation", "reported_confidence_interval",
-    "reported_plus_minus_unspecified",
+    "reported_plus_minus_unspecified", "reported_relative_plus_minus_unspecified",
 )
 REPORTED_UNCERTAINTIES = (*NUMERICAL_UNCERTAINTIES, "reported_measures")
 REPORTING_BASES = (
@@ -146,7 +229,7 @@ CONDITION_FIELDS = (
 SUPPORT_TAGS = (
     "material_identity", "grade", "state", "reported_value", "method",
     "condition", "classification", "disclaimer", "summary_statistic",
-    "uncertainty", "sample_count", "source_discrepancy",
+    "uncertainty", "sample_count", "distribution_summary", "source_discrepancy",
 )
 # Fixed-point only, bounded to 24 integer and 24 fractional digits. Decimal
 # preserves significant trailing zeroes; exponents and signed zero are excluded.
@@ -270,7 +353,7 @@ def _make_properties_schema():
     # Preserve the legacy value definitions and seven existing property branches.
     # The residue role enters only its dedicated central-value branch and the
     # shared uncertainty vocabulary, where same-role checks still apply.
-    unit = _enum(code for code in UNIT_DIMENSIONS if code not in {"percent_relative_density", "percent_elemental_mass_content", "Pa_s_continuous_shear_viscosity", "kPa_s_complex_viscosity", "J_per_g_dsc_melting_enthalpy", "ratio_foam_cell_geometric_anisotropy", "percent_tga_residue", "percent_water_absorption_volume", "GPa_dma_flexural_storage", "ratio_dma_flexural_loss_tangent", "percent_dsc_reference_crystallinity", "ratio_ftir_fitted_carbonyl_areas", "g_per_mol_sec_molar_mass", "kg_per_mol_sec_molar_mass", "ten5_g_per_mol_sec_molar_mass", "ratio_sec_molar_mass_dispersity", "percent_solvent_extraction_gel_fraction", "percent_closed_cell_content_volume"} and code not in (*RESPONSE_TIME_UNITS, *WORK_UNITS, *HEAT_CAPACITY_UNITS, *DIFFUSIVITY_UNITS))
+    unit = _enum(code for code in UNIT_DIMENSIONS if code not in {"percent", "percent_elemental_mass_content", "percent_epoxy_group_mass_fraction", "Pa_s_continuous_shear_viscosity", "kPa_s_complex_viscosity", "J_per_g_dsc_melting_enthalpy", "J_per_g_dsc_crystallization_enthalpy", "ratio_foam_cell_geometric_anisotropy", "percent_tga_residue", "percent_water_absorption_volume", "percent_change_from_initial_mass", "GPa_per_mass_percentage_point", "MPa_per_mass_percentage_point", "swelling_strain_per_mass_percentage_point", "GPa_dma_flexural_storage", "ratio_dma_flexural_loss_tangent", "percent_dsc_reference_crystallinity", "ratio_ftir_fitted_carbonyl_areas", "g_per_mol_sec_molar_mass", "kg_per_mol_sec_molar_mass", "ten5_g_per_mol_sec_molar_mass", "ratio_sec_molar_mass_dispersity", "percent_solvent_extraction_gel_fraction", "percent_closed_cell_content_volume", "percent_relative_density"} and code not in (*RESPONSE_TIME_UNITS, *WORK_UNITS, *HEAT_CAPACITY_UNITS, *DIFFUSIVITY_UNITS, "hour"))
     common_value = {"value_text": TEXT, "unit_text": TEXT, "unit_code": unit}
     definitions["reported_value"] = {"oneOf": [
         _object({"kind": {"const": "scalar"}, **common_value, "number": DECIMAL}),
@@ -285,6 +368,24 @@ def _make_properties_schema():
     definitions["legacy_reported_value"] = deepcopy(definitions["reported_value"])
     definitions["elongation_reported_value"] = deepcopy(definitions["reported_value"])
     definitions["shore_a_reported_value"] = deepcopy(definitions["reported_value"])
+    definitions["shore_00_reported_value"] = deepcopy(definitions["reported_value"])
+    definitions["relative_density_reported_value"] = deepcopy(definitions["reported_value"])
+    for branch in definitions["relative_density_reported_value"]["oneOf"]:
+        branch["properties"]["unit_code"] = {"const": "percent_relative_density"}
+    definitions["xrd_estimated_crystallinity_reported_value"] = deepcopy(definitions["reported_value"])
+    definitions["xrd_estimated_crystallinity_reported_value"]["oneOf"] = [
+        deepcopy(branch) for branch in definitions["reported_value"]["oneOf"]
+        if branch["properties"]["kind"].get("const") in {"scalar", "comparison"}
+    ]
+    for branch in definitions["xrd_estimated_crystallinity_reported_value"]["oneOf"]:
+        branch["properties"]["unit_code"] = {"const": "percent"}
+    for quantity in POROSITY_QUANTITIES:
+        value_name = quantity + "_reported_value"
+        value_schema = deepcopy(definitions["reported_value"])
+        value_schema["oneOf"] = value_schema["oneOf"][:2]
+        for branch in value_schema["oneOf"]:
+            branch["properties"]["unit_code"] = {"const": "percent"}
+        definitions[value_name] = value_schema
     definitions["temperature_reported_value"] = deepcopy(definitions["reported_value"])
     definitions["thermal_conductivity_reported_value"] = deepcopy(definitions["reported_value"])
     for branch in definitions["thermal_conductivity_reported_value"]["oneOf"]:
@@ -300,16 +401,22 @@ def _make_properties_schema():
     definitions["shore_a_reported_value"]["oneOf"] = definitions["shore_a_reported_value"]["oneOf"][:2]
     for branch in definitions["shore_a_reported_value"]["oneOf"]:
         branch["properties"]["unit_code"] = {"const": "shore_a_scale"}
+    definitions["shore_00_reported_value"]["oneOf"] = definitions["shore_00_reported_value"]["oneOf"][:2]
+    for branch in definitions["shore_00_reported_value"]["oneOf"]:
+        branch["properties"]["unit_code"] = {"const": "shore_00_scale"}
     for branch in definitions["legacy_reported_value"]["oneOf"]:
         branch["properties"]["unit_code"] = _enum(
             code for code in UNIT_DIMENSIONS
-            if code not in {"percent_relative_density", *RESPONSE_TIME_UNITS, *HEAT_CAPACITY_UNITS, *DIFFUSIVITY_UNITS, *WORK_UNITS, "percent_elemental_mass_content", "Pa_s_continuous_shear_viscosity", "kPa_s_complex_viscosity", "J_per_g_dsc_melting_enthalpy", "ratio_foam_cell_geometric_anisotropy", "GPa_dma_flexural_storage", "ratio_dma_flexural_loss_tangent", "percent_dsc_reference_crystallinity", "ratio_ftir_fitted_carbonyl_areas", "g_per_mol_sec_molar_mass", "kg_per_mol_sec_molar_mass", "ten5_g_per_mol_sec_molar_mass", "ratio_sec_molar_mass_dispersity", "percent_solvent_extraction_gel_fraction", "percent_closed_cell_content_volume", "percent_water_absorption_volume", "percent_tga_residue", "percent_elongation", "shore_a_scale", *TEMPERATURE_UNITS, *ELECTRIC_FIELD_UNITS, *THERMAL_CONDUCTIVITY_UNITS})
+            if code not in {*RESPONSE_TIME_UNITS, "hour", "percent", *HEAT_CAPACITY_UNITS, *DIFFUSIVITY_UNITS, *WORK_UNITS, "percent_elemental_mass_content", "percent_epoxy_group_mass_fraction", "Pa_s_continuous_shear_viscosity", "kPa_s_complex_viscosity", "J_per_g_dsc_melting_enthalpy", "J_per_g_dsc_crystallization_enthalpy", "ratio_foam_cell_geometric_anisotropy", "GPa_dma_flexural_storage", "ratio_dma_flexural_loss_tangent", "percent_dsc_reference_crystallinity", "ratio_ftir_fitted_carbonyl_areas", "g_per_mol_sec_molar_mass", "kg_per_mol_sec_molar_mass", "ten5_g_per_mol_sec_molar_mass", "ratio_sec_molar_mass_dispersity", "percent_solvent_extraction_gel_fraction", "percent_closed_cell_content_volume", "percent_water_absorption_volume", "percent_change_from_initial_mass", "GPa_per_mass_percentage_point", "MPa_per_mass_percentage_point", "swelling_strain_per_mass_percentage_point", "percent_tga_residue", "percent_elongation", "percent_relative_density", "shore_a_scale", "shore_00_scale", *TEMPERATURE_UNITS, *ELECTRIC_FIELD_UNITS, *THERMAL_CONDUCTIVITY_UNITS}
+            and code not in _PIEZO_UNIT_CODES)
     for branch in definitions["elongation_reported_value"]["oneOf"]:
         branch["properties"]["unit_code"] = {"const": "percent_elongation"}
     # Closed source-reported uncertainty variants. An amplitude alone never
     # establishes dispersion, mean aggregation or a confidence construction.
+    # Relative-density amplitudes use the dedicated result unit as percentage
+    # points; same-unit validation keeps them distinct from relative percent error.
     # Keep the existing SD shape unchanged for old catalog/output compatibility.
-    uncertainty_value = {**common_value, "unit_code": _enum(code for code in UNIT_DIMENSIONS if code not in {"percent_relative_density", "percent_elemental_mass_content", "Pa_s_continuous_shear_viscosity", "kPa_s_complex_viscosity", "J_per_g_dsc_melting_enthalpy", "ratio_foam_cell_geometric_anisotropy", "percent_water_absorption_volume", "GPa_dma_flexural_storage", "ratio_dma_flexural_loss_tangent", "percent_dsc_reference_crystallinity", "ratio_ftir_fitted_carbonyl_areas", "g_per_mol_sec_molar_mass", "kg_per_mol_sec_molar_mass", "ten5_g_per_mol_sec_molar_mass", "ratio_sec_molar_mass_dispersity", "percent_solvent_extraction_gel_fraction", "percent_closed_cell_content_volume"})}
+    uncertainty_value = {**common_value, "unit_code": _enum(code for code in UNIT_DIMENSIONS if code not in {"percent", "percent_elemental_mass_content", "percent_epoxy_group_mass_fraction", "Pa_s_continuous_shear_viscosity", "kPa_s_complex_viscosity", "J_per_g_dsc_melting_enthalpy", "J_per_g_dsc_crystallization_enthalpy", "ratio_foam_cell_geometric_anisotropy", "percent_water_absorption_volume", "GPa_dma_flexural_storage", "ratio_dma_flexural_loss_tangent", "percent_dsc_reference_crystallinity", "ratio_ftir_fitted_carbonyl_areas", "g_per_mol_sec_molar_mass", "kg_per_mol_sec_molar_mass", "ten5_g_per_mol_sec_molar_mass", "ratio_sec_molar_mass_dispersity", "percent_solvent_extraction_gel_fraction", "percent_closed_cell_content_volume"})}
     uncertainty_common = {**uncertainty_value, "number": DECIMAL, "scope": TEXT,
                           "coverage_factor": NULL, "evidence": evidence}
     definitions["confidence_level"] = _object({
@@ -329,6 +436,12 @@ def _make_properties_schema():
         "value_text": TEXT, "number": DECIMAL, "unit_text": TEXT,
         "unit_code": {"const": "percent"},
         "basis": {"const": "source_reported_percent_elongation"},
+        "evidence": evidence, "notes": TEXT,
+    })
+    definitions["specified_compression"] = _object({
+        "value_text": TEXT, "number": DECIMAL, "unit_text": TEXT,
+        "unit_code": {"const": "percent"},
+        "basis": {"const": "source_reported_percent_compression_deflection"},
         "evidence": evidence, "notes": TEXT,
     })
     # A descriptor is not a symmetric interval. In particular, relative
@@ -368,15 +481,39 @@ def _make_properties_schema():
                  "estimand": _ref("uncertainty_fact"), "construction": _ref("uncertainty_fact")}),
         _object({"type": {"const": "reported_plus_minus_unspecified"},
                  **uncertainty_common, "confidence_level": NULL}),
+        _object({"type": {"const": "reported_relative_plus_minus_unspecified"},
+                 "value_text": TEXT, "number": DECIMAL, "unit_text": {"const": "%"},
+                 "unit_code": {"const": "percent"}, "scope": TEXT,
+                 "coverage_factor": NULL, "confidence_level": NULL, "evidence": evidence}),
         _object({"type": {"const": "reported_measures"},
                  "measures": _array(_ref("reported_measure"), 1, True)}),
     ]}
+    definitions["relative_expanded_uncertainty"] = _object({
+        "type": {"const": "reported_relative_expanded_uncertainty"},
+        "value_text": TEXT, "unit_text": {"const": "% relative expanded uncertainty"},
+        "unit_code": {"const": "%"}, "number": DECIMAL, "scope": TEXT,
+        "coverage_factor": TEXT, "evidence": evidence, "confidence_level": NULL,
+    })
     definitions["sample_count"] = {"oneOf": [
         _object({"value": {"type": "integer", "minimum": 1}, "relation": _enum(("exact", "at_least")),
                  "scope": TEXT, "source_statement": TEXT, "evidence": evidence}),
         _object({"value": NULL, "relation": {"const": "not_reported"},
                  "scope": TEXT, "source_statement": TEXT, "evidence": _array(_ref("evidence"))}),
     ]}
+    definitions["distribution_lower_endpoint"] = _object({
+        "value_text": TEXT, "number": DECIMAL, "unit_text": TEXT,
+        "unit_code": _enum(sorted(UNIT_DIMENSIONS)), "quantile": {"const": "Q1"},
+    })
+    definitions["distribution_upper_endpoint"] = _object({
+        "value_text": TEXT, "number": DECIMAL, "unit_text": TEXT,
+        "unit_code": _enum(sorted(UNIT_DIMENSIONS)), "quantile": {"const": "Q3"},
+    })
+    definitions["distribution_summary"] = _object({
+        "type": {"const": "reported_interquartile_range"},
+        "lower": _ref("distribution_lower_endpoint"),
+        "upper": _ref("distribution_upper_endpoint"),
+        "sample_count": _ref("sample_count"), "scope": TEXT, "evidence": evidence,
+    })
     definitions["source_document"] = _object({
         "url": HTTPS, "revision": NULLABLE_TEXT,
         "inspected_on": {"type": "string", "format": "date", "pattern": r"^\d{4}-\d{2}-\d{2}$"},
@@ -391,38 +528,50 @@ def _make_properties_schema():
         "id": _id("refprop"), "version": _record_revision(), "material_state_id": _id("state"),
         "quantity": _enum(QUANTITY_DIMENSIONS),
         "quantity_dimension": _enum(sorted({dimension for quantity, dimension in QUANTITY_DIMENSIONS.items()
-                                             if quantity not in {"sec_weight_average_molar_mass", "sec_number_average_molar_mass", "sec_source_reported_molar_mass_dispersity", "source_reported_elemental_mass_content_percentage", "source_reported_continuous_shear_viscosity", "oscillatory_complex_viscosity_magnitude", "dsc_reported_melting_specific_enthalpy", "foam_reaction_event_time", "thermal_response_characteristic_time", *THERMAL_NEW_QUANTITIES, "dielectric_breakdown_strength", "thermal_conductivity", "volumetric_tensile_work_to_break"}})),
+                                             if quantity not in {"sec_weight_average_molar_mass", "sec_number_average_molar_mass", "sec_source_reported_molar_mass_dispersity", "source_reported_elemental_mass_content_percentage", "source_reported_epoxy_group_mass_fraction_percentage", "source_reported_continuous_shear_viscosity", "oscillatory_complex_viscosity_magnitude", "dsc_reported_melting_specific_enthalpy", "dsc_reported_crystallization_specific_enthalpy", "foam_reaction_event_time", "thermal_response_characteristic_time", *THERMAL_NEW_QUANTITIES, "dielectric_breakdown_strength", "thermal_conductivity", "volumetric_tensile_work_to_break"}})),
         "source_property_label": TEXT, "reported_value": _ref("legacy_reported_value"),
         "evidence_kind": _enum(EVIDENCE_KINDS), "reporting_basis": _enum(REPORTING_BASES),
         "determination_basis": _enum(("source_reports_measurement", "source_reports_calculation", "source_reports_compiled_measurements", "not_stated", "mixed_or_unclear")),
         "basis_note": TEXT, "conditions": _object(conditions, ("additional_conditions",)),
         "density_basis": {"anyOf": [_enum(("apparent", "bulk", "true", "crystallographic", "simulation_cell", "oven_dry_mass_over_fresh_or_water_saturated_volume", "not_stated")), NULL]},
-        "summary_statistic": _enum(("not_stated", "reported_value", "reported_mean")),
+        "summary_statistic": _enum(("not_stated", "reported_value", "reported_mean", "reported_median")),
         "uncertainty": {"anyOf": [_ref("uncertainty"), NULL]},
         "uncertainty_status": _enum((*REPORTED_UNCERTAINTIES, "not_reported_in_inspected_source", "not_applicable")),
         "uncertainty_note": TEXT, "sample_count": _ref("sample_count"),
+        "distribution_summaries": _array(_ref("distribution_summary")),
         "method_definition": _object({"type": _enum(("source_reported_conventional", "source_reported_compilation",
                                                        "source_reported_crystallographic_derivation", "source_reported_empirical_conversion",
+                                                       "source_reported_calculation",
                                                        "source_reported_thermal_transport_product", "source_reported_thermal_response_fit",
+                                                       "source_reported_moisture_response_fit", "source_reported_moisture_sorption_calculation",
                                                        "source_reported_computational_structure_density",
                                                        "source_reported_molecular_simulation_density")),
-                                       "definition": TEXT, "extraction_window": {"anyOf": [_ref("reported_window"), NULL]}, "evidence": evidence}),
+                                       "definition": TEXT, "extraction_window": {"anyOf": [_ref("reported_window"), NULL]},
+                                       "fit_parameter": {"$ref": "#/$defs/moisture_fit_parameter"}, "evidence": evidence}, ("fit_parameter",)),
         "source_discrepancies": _array(_object({"description": TEXT, "disposition": TEXT, "evidence": evidence})),
         "source_id": TEXT, "evidence": evidence, "source_document": _ref("source_document"),
         "scope_note": TEXT, "evaluation_support": {"const": "catalog_only"},
         "universal_bound": {"const": False}, "engineering_allowable": {"const": False},
         "verification": _object({"source_inspection_scope": TEXT,
+                                  "inspection_scope_relation": {"const": "different_wording_preserved"},
                                   "transcription_cross_check": {"const": "completed"},
                                   "independent_scientific_review": {"const": False},
-                                  "raw_data_reanalysis": {"const": False}}),
+                                  "raw_data_reanalysis": {"const": False}},
+                                 ("inspection_scope_relation",)),
         "derivation": _ref("derivation"),
         "specified_elongation": _ref("specified_elongation"),
-    }, ("derivation", "specified_elongation"))
+    }, ("derivation", "specified_elongation", "distribution_summaries"))
     # Disjoint complete branches keep the dependency-free shape validator and
     # public JSON Schema aligned without adding conditional schema vocabulary.
     stress = deepcopy(definitions["property"])
     stress["properties"]["quantity"] = {"const": "tensile_stress_at_specified_elongation"}
     stress["required"].append("specified_elongation")
+    compression_stress = deepcopy(definitions["property"])
+    compression_stress["properties"]["quantity"] = {"const": "compressive_stress_at_specified_compression"}
+    compression_stress["properties"]["quantity_dimension"] = {"const": "pressure"}
+    compression_stress["properties"]["specified_compression"] = _ref("specified_compression")
+    del compression_stress["properties"]["specified_elongation"]
+    compression_stress["required"].append("specified_compression")
     elongation = deepcopy(definitions["property"])
     elongation["properties"]["quantity"] = _enum(PERCENT_ELONGATION_QUANTITIES)
     elongation["properties"]["quantity_dimension"] = {"const": "dimensionless"}
@@ -433,13 +582,16 @@ def _make_properties_schema():
     shore["properties"]["quantity_dimension"] = {"const": "dimensionless"}
     shore["properties"]["reported_value"] = _ref("shore_a_reported_value")
     del shore["properties"]["specified_elongation"]
+    shore_00 = deepcopy(shore)
+    shore_00["properties"]["quantity"] = {"const": "shore_00_hardness"}
+    shore_00["properties"]["reported_value"] = _ref("shore_00_reported_value")
     temperature = deepcopy(definitions["property"])
     temperature["properties"]["quantity"] = _enum(TEMPERATURE_QUANTITIES)
     temperature["properties"]["quantity_dimension"] = {"const": "temperature"}
     temperature["properties"]["reported_value"] = _ref("temperature_reported_value")
     del temperature["properties"]["specified_elongation"]
     electric = deepcopy(definitions["property"])
-    electric["properties"]["quantity"] = {"const": "dielectric_breakdown_strength"}
+    electric["properties"]["quantity"] = _enum(("dielectric_breakdown_strength", "coercive_electric_field"))
     electric["properties"]["quantity_dimension"] = {"const": "electric_field"}
     electric["properties"]["reported_value"] = _ref("electric_field_reported_value")
     del electric["properties"]["specified_elongation"]
@@ -451,17 +603,99 @@ def _make_properties_schema():
     other = definitions["property"]
     other["properties"]["quantity"] = _enum(
         q for q in QUANTITY_DIMENSIONS
-        if q not in {"relative_density", "source_reported_elemental_mass_content_percentage", "source_reported_continuous_shear_viscosity", "oscillatory_complex_viscosity_magnitude", "dsc_reported_melting_specific_enthalpy", "foam_cell_geometric_anisotropy_ratio", "foam_reaction_event_time", "dma_flexural_storage_modulus", "dma_flexural_loss_tangent", "dsc_reference_normalized_crystallinity_percentage", "ftir_fitted_carbonyl_band_area_ratio", "sec_weight_average_molar_mass", "sec_number_average_molar_mass", "sec_source_reported_molar_mass_dispersity", "solvent_extraction_gel_fraction_percentage", "closed_cell_content_volume_percentage", "water_absorption_volume_percentage", "tensile_extension_at_failure", "thermal_degradation_endset_temperature", "crystallization_peak_temperature", "thermal_response_characteristic_time", *THERMAL_NEW_QUANTITIES, "thermal_conductivity", "dielectric_breakdown_strength", "tensile_stress_at_specified_elongation", "shore_a_hardness", *TEMPERATURE_QUANTITIES, *TGA_QUANTITIES, "volumetric_tensile_work_to_break"}
-        and q not in PERCENT_ELONGATION_QUANTITIES)
+        if q not in {"poissons_ratio", *POROSITY_QUANTITIES, "source_reported_elemental_mass_content_percentage", "source_reported_epoxy_group_mass_fraction_percentage", "source_reported_continuous_shear_viscosity", "oscillatory_complex_viscosity_magnitude", "dsc_reported_melting_specific_enthalpy", "dsc_reported_crystallization_specific_enthalpy", "foam_cell_geometric_anisotropy_ratio", "foam_reaction_event_time", "dma_flexural_storage_modulus", "dma_flexural_loss_tangent", "dsc_reference_normalized_crystallinity_percentage", "xrd_estimated_crystallinity_percentage", "ftir_fitted_carbonyl_band_area_ratio", "sec_weight_average_molar_mass", "sec_number_average_molar_mass", "sec_source_reported_molar_mass_dispersity", "solvent_extraction_gel_fraction_percentage", "closed_cell_content_volume_percentage", "water_absorption_volume_percentage", "tensile_extension_at_failure", "thermal_degradation_endset_temperature", "crystallization_peak_temperature", "thermal_response_characteristic_time", *THERMAL_NEW_QUANTITIES, "thermal_conductivity", "volumetric_thermal_expansion_coefficient", "linear_thermal_expansion_coefficient", "crack_initiation_resistance_load", "dielectric_breakdown_strength", "tensile_stress_at_specified_elongation", "shore_a_hardness", "shore_00_hardness", "compressive_stress_at_specified_compression", "equilibrium_moisture_sorption_capacity_mass_percentage", "moisture_sorption_time_to_80_percent_equilibrium", "tensile_modulus_moisture_fit_slope", "tensile_modulus_as_produced_fit_intercept", "tensile_strength_moisture_fit_slope", "tensile_strength_as_produced_fit_intercept", *TEMPERATURE_QUANTITIES, *TGA_QUANTITIES, "volumetric_tensile_work_to_break", "relative_density", *PIEZO_QUANTITIES}
+        and q not in (*IONIC_QUANTITIES, *ELECTRICAL_QUANTITIES, *PERCENT_ELONGATION_QUANTITIES))
     del other["properties"]["specified_elongation"]
+    xrd_crystallinity = deepcopy(other)
+    xrd_crystallinity["properties"]["quantity"] = {"const": "xrd_estimated_crystallinity_percentage"}
+    xrd_crystallinity["properties"]["quantity_dimension"] = {"const": "dimensionless"}
+    xrd_crystallinity["properties"]["reported_value"] = _ref("xrd_estimated_crystallinity_reported_value")
+    xrd_crystallinity["properties"]["evidence_kind"] = {"const": "published_measurement_derived_reference"}
+    xrd_crystallinity["properties"]["determination_basis"] = {"const": "source_reports_calculation"}
+    xrd_crystallinity["properties"]["reporting_basis"] = {"const": "reported_summary"}
+    xrd_crystallinity["properties"]["method_definition"]["properties"]["type"] = {"const": "source_reported_calculation"}
     relative_density = deepcopy(other)
-    relative_density["properties"]["method_definition"]["properties"]["type"]["enum"].append("source_reported_calculation")
     relative_density["properties"]["quantity"] = {"const": "relative_density"}
     relative_density["properties"]["quantity_dimension"] = {"const": "dimensionless"}
-    relative_density["properties"]["reported_value"] = _object({
-        "kind": {"const": "scalar"}, "value_text": TEXT, "number": DECIMAL,
-        "unit_text": {"const": "%"}, "unit_code": {"const": "percent_relative_density"},
-    })
+    relative_density["properties"]["reported_value"] = _ref("relative_density_reported_value")
+    porosity_branches = []
+    for quantity in POROSITY_QUANTITIES:
+        branch = deepcopy(other)
+        branch["properties"]["quantity"] = {"const": quantity}
+        branch["properties"]["quantity_dimension"] = {"const": "dimensionless"}
+        branch["properties"]["reported_value"] = _ref(quantity + "_reported_value")
+        # Porosity result and its source-reported amplitude share percent units;
+        # the generic uncertainty vocabulary excludes percent to avoid treating
+        # ordinary relative-percent uncertainty as a result-unit amplitude.
+        porosity_uncertainty = deepcopy(definitions["uncertainty"])
+        for variant in porosity_uncertainty["oneOf"]:
+            if "unit_code" in variant.get("properties", {}):
+                variant["properties"]["unit_code"] = {"const": "percent"}
+        uncertainty_name = quantity + "_uncertainty"
+        definitions[uncertainty_name] = porosity_uncertainty
+        branch["properties"]["uncertainty"] = {"anyOf": [_ref(uncertainty_name), NULL]}
+        porosity_branches.append(branch)
+    poisson_value = deepcopy(next(
+        value for value in definitions["reported_value"]["oneOf"]
+        if value["properties"]["kind"].get("const") == "scalar"
+    ))
+    poisson_value["properties"]["number"] = SIGNED_DECIMAL
+    poisson_value["properties"]["unit_code"] = {"const": "1"}
+    definitions["poissons_ratio_reported_value"] = poisson_value
+    poissons_ratio = deepcopy(other)
+    poissons_ratio["properties"]["quantity"] = {"const": "poissons_ratio"}
+    poissons_ratio["properties"]["quantity_dimension"] = {"const": "dimensionless"}
+    poissons_ratio["properties"]["reported_value"] = _ref("poissons_ratio_reported_value")
+    piezo_branches = []
+    for quantity in _PIEZO_UNSIGNED_QUANTITIES:
+        value_name = quantity + "_reported_value"
+        value_schema = deepcopy(definitions["reported_value"])
+        for value_branch in value_schema["oneOf"]:
+            value_branch["properties"]["unit_code"] = {"const": PIEZO_PROPERTY_UNIT[quantity]}
+        definitions[value_name] = value_schema
+        branch = deepcopy(other)
+        branch["properties"]["quantity"] = {"const": quantity}
+        branch["properties"]["quantity_dimension"] = {"const": QUANTITY_DIMENSIONS[quantity]}
+        branch["properties"]["reported_value"] = _ref(value_name)
+        piezo_branches.append(branch)
+    signed_scalar = deepcopy(next(
+        value for value in definitions["reported_value"]["oneOf"]
+        if value["properties"]["kind"].get("const") == "scalar"
+    ))
+    signed_scalar["properties"]["number"] = SIGNED_DECIMAL
+    signed_scalar["properties"]["unit_code"] = {
+        "const": PIEZO_PROPERTY_UNIT["negative_electric_field_induced_strain"]
+    }
+    definitions["negative_electric_field_induced_strain_reported_value"] = signed_scalar
+    signed_strain = deepcopy(other)
+    signed_strain["properties"]["quantity"] = {"const": "negative_electric_field_induced_strain"}
+    signed_strain["properties"]["quantity_dimension"] = {"const": "dimensionless"}
+    signed_strain["properties"]["reported_value"] = _ref("negative_electric_field_induced_strain_reported_value")
+    piezo_branches.append(signed_strain)
+    ionic_branches = []
+    for quantity in IONIC_QUANTITIES:
+        value_name = quantity + "_reported_value"
+        value_schema = deepcopy(definitions["reported_value"])
+        for value_branch in value_schema["oneOf"]:
+            value_branch["properties"]["unit_code"] = {"const": IONIC_PROPERTY_UNIT[quantity]}
+        definitions[value_name] = value_schema
+        branch = deepcopy(other)
+        branch["properties"]["quantity"] = {"const": quantity}
+        branch["properties"]["quantity_dimension"] = {"const": QUANTITY_DIMENSIONS[quantity]}
+        branch["properties"]["reported_value"] = _ref(value_name)
+        ionic_branches.append(branch)
+    electrical_branches = []
+    for quantity in ELECTRICAL_QUANTITIES:
+        value_name = quantity + "_reported_value"
+        value_schema = deepcopy(definitions["reported_value"])
+        for value_branch in value_schema["oneOf"]:
+            value_branch["properties"]["unit_code"] = _enum(ELECTRICAL_UNIT_CODES)
+        definitions[value_name] = value_schema
+        branch = deepcopy(other)
+        branch["properties"]["quantity"] = {"const": quantity}
+        branch["properties"]["quantity_dimension"] = {"const": QUANTITY_DIMENSIONS[quantity]}
+        branch["properties"]["reported_value"] = _ref(value_name)
+        electrical_branches.append(branch)
     definitions["specified_mass_loss"] = _object({
         "kind": {"const": "scalar"}, "value_text": TEXT, "number": DECIMAL,
         "unit_text": TEXT, "unit_code": {"const": "percent_mass_loss"},
@@ -521,9 +755,28 @@ def _make_properties_schema():
         branch["properties"]["quantity"] = {"const": quantity}
         branch["properties"]["quantity_dimension"] = {"const": QUANTITY_DIMENSIONS[quantity]}
         branch["properties"]["reported_value"] = _ref(value_name)
+        if quantity == "thermal_diffusivity":
+            branch["properties"]["uncertainty"] = {"anyOf": [
+                _ref("uncertainty"), _ref("relative_expanded_uncertainty"), NULL,
+            ]}
+            branch["properties"]["uncertainty_status"] = _enum((
+                *REPORTED_UNCERTAINTIES, "reported_relative_expanded_uncertainty",
+                "not_reported_in_inspected_source", "not_applicable",
+            ))
         if quantity == "mass_specific_heat_capacity":
             branch["properties"]["thermal_mass_reference_basis"] = _ref("thermal_mass_reference_basis")
             branch["required"].append("thermal_mass_reference_basis")
+        new_thermal.append(branch)
+    for quantity, unit_code in (("volumetric_thermal_expansion_coefficient", "K^-1"), ("linear_thermal_expansion_coefficient", "K^-1"), ("crack_initiation_resistance_load", "N")):
+        result_schema = deepcopy(definitions["reported_value"])
+        for value_branch in result_schema["oneOf"]:
+            value_branch["properties"]["unit_code"] = {"const": unit_code}
+        value_name = quantity + "_reported_value"
+        definitions[value_name] = result_schema
+        branch = deepcopy(other)
+        branch["properties"]["quantity"] = {"const": quantity}
+        branch["properties"]["quantity_dimension"] = {"const": QUANTITY_DIMENSIONS[quantity]}
+        branch["properties"]["reported_value"] = _ref(value_name)
         new_thermal.append(branch)
     definitions["thermal_response_phase"] = _object({"code": _enum(("post_stretching_hold", "post_retraction_recovery")), "evidence": evidence, "notes": TEXT})
     definitions["thermal_convection"] = {"oneOf": [
@@ -573,6 +826,9 @@ def _make_properties_schema():
     cell_anisotropy = cell_anisotropy_branch(definitions, other, text=TEXT, obj=_object, array=_array, ref=_ref)
     from ._dsc_enthalpy_contract import schema_branch as dsc_enthalpy_branch
     dsc_enthalpy = dsc_enthalpy_branch(definitions, other, text=TEXT, obj=_object, array=_array, ref=_ref)
+    from ._dsc_crystallization_enthalpy_contract import schema_branch as dsc_crystallization_enthalpy_branch
+    dsc_crystallization_enthalpy = dsc_crystallization_enthalpy_branch(
+        definitions, other, text=TEXT, obj=_object, array=_array, ref=_ref)
     from ._complex_viscosity_contract import schema_branch as complex_viscosity_branch
     complex_viscosity = complex_viscosity_branch(definitions, other, text=TEXT, obj=_object, array=_array, ref=_ref)
     from ._gel_fraction_contract import schema_branch as gel_fraction_branch
@@ -589,7 +845,13 @@ def _make_properties_schema():
     continuous_shear = continuous_shear_branch(definitions, other, text=TEXT, obj=_object, array=_array, ref=_ref)
     from ._elemental_content_contract import schema_branch as elemental_content_branch
     elemental_content = elemental_content_branch(definitions, other, text=TEXT, obj=_object, array=_array, ref=_ref)
-    definitions["property"] = {"oneOf": [other, relative_density, stress, elongation, shore, temperature, electric, thermal, *tga_branches, work, *new_thermal, response, crystallization, endset, extension, water, closed_cell, foam_event, cell_anisotropy, dsc_enthalpy, complex_viscosity, gel_fraction, *dma_branches, dsc_crystallinity, ftir_area_ratio, *sec_branches, continuous_shear, elemental_content]}
+    from ._epoxy_group_mass_fraction_contract import schema_branch as epoxy_group_branch
+    epoxy_group = epoxy_group_branch(definitions, other, text=TEXT, obj=_object, array=_array, ref=_ref)
+    from ._moisture_sorption_contract import schema_branches as moisture_sorption_branches
+    moisture_branches = moisture_sorption_branches(definitions, other, text=TEXT, obj=_object, array=_array, ref=_ref)
+    from ._roels_table3_contract import schema_branches as roels_table3_schema_branches
+    roels_table3_branches = roels_table3_schema_branches(definitions, other, text=TEXT, obj=_object, array=_array, ref=_ref)
+    definitions["property"] = {"oneOf": [other, relative_density, xrd_crystallinity, poissons_ratio, *porosity_branches, stress, compression_stress, elongation, shore, shore_00, temperature, electric, thermal, *piezo_branches, *ionic_branches, *electrical_branches, *tga_branches, work, *new_thermal, response, crystallization, endset, extension, water, closed_cell, foam_event, cell_anisotropy, dsc_enthalpy, dsc_crystallization_enthalpy, complex_viscosity, gel_fraction, *dma_branches, dsc_crystallinity, ftir_area_ratio, *sec_branches, continuous_shear, elemental_content, epoxy_group, *moisture_branches, *roels_table3_branches]}
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "urn:materials-boundaries:schema:reference_properties:1.0.0",
@@ -848,10 +1110,13 @@ def _validate_links(materials, properties, indices):
 # Only spelling/typography normalization; these mappings never change a unit or
 # infer a quantity. Unknown spellings need deliberate capability review.
 _UNIT_SPELLINGS = {
+    "mD": {"mD", "millidarcy", "millidarcies"},
     "percent_elemental_mass_content": {"wt.%", "wt%", "mass %"},
+    "percent_epoxy_group_mass_fraction": {"%", "mass %"},
     "Pa_s_continuous_shear_viscosity": {"Pa.s", "Pa·s", "Pa s"},
     "kPa_s_complex_viscosity": {"kPa.s", "kPa·s", "kPa s"},
     "J_per_g_dsc_melting_enthalpy": {"J/g", "J g^-1", "J g−1"},
+    "J_per_g_dsc_crystallization_enthalpy": {"J/g", "J g^-1", "J g−1"},
     "ratio_foam_cell_geometric_anisotropy": {"1", "ratio", "dimensionless"},
     "GPa_dma_flexural_storage": {"GPa"},
     "ratio_dma_flexural_loss_tangent": {"1", "dimensionless", "tan delta"},
@@ -864,8 +1129,13 @@ _UNIT_SPELLINGS = {
     "percent_solvent_extraction_gel_fraction": {"%"},
     "percent_closed_cell_content_volume": {"vol.%", "vol%", "V%"},
     "percent_water_absorption_volume": {"V%", "vol.%", "vol%"},
+    "percent_change_from_initial_mass": {"%"},
+    "hour": {"h", "hr", "hour"},
+    "GPa_per_mass_percentage_point": {"GPa per mass-% point", "GPa/%-point"},
+    "MPa_per_mass_percentage_point": {"MPa per mass-% point", "MPa/%-point"},
+    "swelling_strain_per_mass_percentage_point": {"(%)−1", "(%)^-1", "%−1", "%^-1", "% strain per mass-% point"},
     "s": {"s"}, "ms": {"ms"},
-    "J/(g*K)": {"J/(g*K)", "J/(g·K)", "J/g·K"},
+    "J/(g*K)": {"J/(g*K)", "J/(g·K)", "J/g·K", "J/gK"},
     "J/(kg*K)": {"J/(kg*K)", "J/(kg·K)"},
     "kJ/(kg*K)": {"kJ/(kg*K)", "kJ/(kg·K)"},
     "mm^2/s": {"mm^2/s", "mm²/s", "mm2/s"},
@@ -876,26 +1146,35 @@ _UNIT_SPELLINGS = {
     "percent_tga_residue": {"%"}, "percent_mass_loss": {"%"},
     "W/(m*K)": {"W/(m*K)", "W/(m·K)", "W/m·K"},
     "mW/(m*K)": {"mW/(m*K)", "mW/(m·K)"},
+    "K^-1": {"K^-1", "K⁻¹", "1/K"}, "1/K": {"1/K", "K^-1", "K⁻¹"},
+    "N": {"N"}, "mN": {"mN"},
     "V/m": {"V/m"}, "kV/mm": {"kV/mm"},
     "degC": {"°C", "° C", "degC"}, "K": {"K"},
     "mm": {"mm"},
     "kJ/m^2": {"kJ/m^2", "kJ/m2", "kJ/m²"},
     "J/m^2": {"J/m^2", "J/m2", "J/m²"},
     "shore_a_scale": {"Shore A"},
+    "shore_00_scale": {"Shore 00", "Shore OO"},
+    "degree": {"°"},
     "kN/m": {"kN/m"}, "N/m": {"N/m"}, "N/mm": {"N/mm"},
     "g/cm^3": {"g/cm^3", "g/cm³", "g/cm3", "g cm^-3", "g.cm-3", "g cm⁻³", "g·cm⁻³", "g cm−3", "g cm-3", "grams per cubic centimeter"},
     "kg/m^3": {"kg/m^3", "kg/m³", "kg/m3", "kg m^-3", "kg.m-3", "kg m⁻³", "kg·m⁻³", "kg m−3", "kg m-3"},
     "kg/dm^3": {"kg/dm^3", "kg/dm³", "kg/dm3", "kg dm^-3", "kg.dm-3", "kg dm⁻³", "kg·dm⁻³", "kg dm−3", "kg dm-3"},
     "lb/in^3": {"lb/in^3", "lb/in³", "lb/in3", "lb./in.³", "lb./in.3", "lb./in.^3"},
     "MPa": {"MPa"}, "GPa": {"GPa"},
+    "m/s": {"m/s"}, "1": {"1", "ratio", "dimensionless", "[-]"},
+    "MPa*m^0.5": {"MPa*m^0.5", "MPa·m^0.5", "MPa m^1/2", "MPa·m¹ᐟ²", "MPa·m^1/2"},
     "N/mm^2": {"N/mm^2", "N/mm²", "N/mm2"},
     "kN/mm^2": {"kN/mm^2", "kN/mm²", "kN/mm2"},
     # Relative measures and specified-elongation descriptors use this spelling;
     # UNIT_DIMENSIONS and central-result units deliberately exclude percent.
     "percent": {"%"},
-    "percent_relative_density": {"%"},
     "percent_elongation": {"%"},
+    "percent_relative_density": {"%"},
 }
+_UNIT_SPELLINGS.update(PIEZO_UNIT_SPELLINGS)
+_UNIT_SPELLINGS.update(IONIC_UNIT_SPELLINGS)
+_UNIT_SPELLINGS.update(ELECTRICAL_UNIT_SPELLINGS)
 
 
 def _scientific_token_matches(token, canonical):
@@ -961,7 +1240,7 @@ def _numeric_token_matches(token, canonical):
     return canonical in candidates
 
 
-def _validate_value(value, path, dimension=None, nonnegative=False):
+def _validate_value(value, path, dimension=None, nonnegative=False, signed=False):
     if dimension is not None and UNIT_DIMENSIONS[value["unit_code"]] != dimension:
         _fail(path, "unit does not match quantity dimension")
     if value["unit_text"].strip() not in _UNIT_SPELLINGS[value["unit_code"]]:
@@ -970,7 +1249,7 @@ def _validate_value(value, path, dimension=None, nonnegative=False):
     numbers = [value["lower"], value["upper"]] if kind == "interval" else [value["number"]]
     for number in numbers:
         decimal = Decimal(number)
-        if decimal < 0 or (not nonnegative and decimal == 0):
+        if (decimal < 0 and not signed) or (not nonnegative and not signed and decimal == 0):
             _fail(path, "value must be nonnegative" if nonnegative else "value must be positive")
     text = value["value_text"].strip()
     if kind == "interval":
@@ -983,7 +1262,8 @@ def _validate_value(value, path, dimension=None, nonnegative=False):
         match = re.fullmatch(r"(>=|<=|>|<|≥|≤)\s*(.+)", text)
         if not match or {"≥": ">=", "≤": "<="}.get(match[1], match[1]) != value["operator"] or not _numeric_token_matches(match[2], value["number"]):
             _fail(path, "comparison source text does not preserve operator/value/precision")
-    elif not _numeric_token_matches(value["value_text"], value["number"]):
+    elif not (_temperature_token_matches(value["value_text"], value["number"])
+              if signed else _numeric_token_matches(value["value_text"], value["number"])):
         _fail(path, "source text does not preserve scalar value/precision")
 
 
@@ -1086,23 +1366,71 @@ def _validate_reported_measures(prop, path):
             _validate_value(value, measure_path, nonnegative=True)
 
 
-def _validate_property(prop):
+def _validate_property(prop, sources=None):
     path = prop["id"]
     source = prop["source_id"]
     dimension = QUANTITY_DIMENSIONS[prop["quantity"]]
     if prop["quantity_dimension"] != dimension:
         _fail(path, "quantity dimension mismatch")
-    if prop["quantity"] == "dsc_reported_melting_specific_enthalpy":
+    from ._moisture_sorption_contract import validate_signed_fit_value
+    signed_fit_coefficient = validate_signed_fit_value(prop, _fail, UNIT_DIMENSIONS, _UNIT_SPELLINGS)
+    from ._roels_table3_contract import validate as validate_roels_table3
+    roels_signed_value = validate_roels_table3(prop, _fail, _numeric_token_matches)
+    if prop["quantity"] in PIEZO_SIGNED_QUANTITIES:
+        value = prop["reported_value"]
+        if (value["kind"] != "scalar"
+                or UNIT_DIMENSIONS[value["unit_code"]] != dimension
+                or value["unit_text"].strip() not in _UNIT_SPELLINGS[value["unit_code"]]
+                or Decimal(value["number"]) >= 0
+                or not _temperature_token_matches(value["value_text"], value["number"])):
+            _fail(path, "negative strain must retain its signed scalar source value and unit")
+    elif prop["quantity"] == "dsc_reported_melting_specific_enthalpy":
         from ._dsc_enthalpy_contract import validate_value as validate_dsc_enthalpy_value
         validate_dsc_enthalpy_value(prop["reported_value"], path + ".reported_value", _fail, _temperature_token_matches)
+    elif prop["quantity"] == "dsc_reported_crystallization_specific_enthalpy":
+        from ._dsc_crystallization_enthalpy_contract import validate_value as validate_dsc_crystallization_enthalpy_value
+        validate_dsc_crystallization_enthalpy_value(
+            prop["reported_value"], path + ".reported_value", _fail, _temperature_token_matches)
     elif prop["quantity"] in RESULT_TEMPERATURE_QUANTITIES:
         _validate_temperature_value(prop["reported_value"], path + ".reported_value")
+    elif prop["quantity"] == "poissons_ratio":
+        value = prop["reported_value"]
+        if value["kind"] != "scalar" or value["unit_code"] != "1":
+            _fail(path, "Poisson ratio must be a scalar dimensionless value")
+        _validate_value(value, path + ".reported_value", dimension, signed=True)
+    elif prop["quantity"] in POROSITY_QUANTITIES:
+        value = prop["reported_value"]
+        numbers = [Decimal(value["lower"]), Decimal(value["upper"])] if value["kind"] == "interval" else [Decimal(value["number"])]
+        if value["kind"] not in ("scalar", "interval") or value["unit_code"] != "percent" or any(number > 100 for number in numbers):
+            _fail(path, "porosity must be a percent scalar or interval no greater than 100%")
+        _validate_value(value, path + ".reported_value", dimension, nonnegative=True)
+    elif prop["quantity"] == "water_contact_angle":
+        value = prop["reported_value"]
+        numbers = ([Decimal(value["lower"]), Decimal(value["upper"])]
+                   if value["kind"] == "interval" else [Decimal(value["number"])])
+        if any(number > 180 for number in numbers):
+            _fail(path, "water contact angle must be between 0° and 180° inclusive")
+        _validate_value(value, path + ".reported_value", dimension, nonnegative=True)
+    elif signed_fit_coefficient or roels_signed_value:
+        pass
     else:
         _validate_value(prop["reported_value"], path + ".reported_value", dimension,
-                        nonnegative=(prop["quantity"] in PERCENT_ELONGATION_QUANTITIES or
-                                     prop["quantity"] in {"source_reported_elemental_mass_content_percentage", "source_reported_continuous_shear_viscosity", "oscillatory_complex_viscosity_magnitude", "foam_reaction_event_time", "dma_flexural_storage_modulus", "dma_flexural_loss_tangent", "dsc_reference_normalized_crystallinity_percentage", "ftir_fitted_carbonyl_band_area_ratio", "sec_weight_average_molar_mass", "sec_number_average_molar_mass", "sec_source_reported_molar_mass_dispersity", "solvent_extraction_gel_fraction_percentage", "closed_cell_content_volume_percentage", "water_absorption_volume_percentage", "tensile_extension_at_failure", "shore_a_hardness", "tga_residue_percentage", "volumetric_tensile_work_to_break"}))
-    if prop["quantity"] == "relative_density" and not 0 <= Decimal(prop["reported_value"]["number"]) <= 100:
-        _fail(path, "relative density must be a percentage between 0 and 100")
+                        nonnegative=(prop["quantity"] in PIEZO_ZERO_ALLOWED_QUANTITIES or
+                                     prop["quantity"] in IONIC_QUANTITIES or
+                                     prop["quantity"] in ELECTRICAL_QUANTITIES or
+                                     prop["quantity"] in PERCENT_ELONGATION_QUANTITIES or
+                                     prop["quantity"] in {"volumetric_thermal_expansion_coefficient", "linear_thermal_expansion_coefficient", "crack_initiation_resistance_load"} or
+                                     prop["quantity"] in {"hardness", "fracture_toughness"} or
+                                     prop["quantity"] in {"source_reported_elemental_mass_content_percentage", "source_reported_epoxy_group_mass_fraction_percentage", "source_reported_continuous_shear_viscosity", "oscillatory_complex_viscosity_magnitude", "foam_reaction_event_time", "dma_flexural_storage_modulus", "dma_flexural_loss_tangent", "dsc_reference_normalized_crystallinity_percentage", "xrd_estimated_crystallinity_percentage", "intrinsic_permeability", "ftir_fitted_carbonyl_band_area_ratio", "sec_weight_average_molar_mass", "sec_number_average_molar_mass", "sec_source_reported_molar_mass_dispersity", "solvent_extraction_gel_fraction_percentage", "closed_cell_content_volume_percentage", "water_absorption_volume_percentage", "tensile_extension_at_failure", "shore_a_hardness", "shore_00_hardness", "tga_residue_percentage", "volumetric_tensile_work_to_break"}))
+    if prop["quantity"] == "relative_density":
+        value = prop["reported_value"]
+        if value["kind"] != "scalar" or Decimal(value["number"]) > 100:
+            _fail(path, "relative density must be a scalar percentage no greater than 100")
+    if prop["quantity"] == "xrd_estimated_crystallinity_percentage":
+        value = prop["reported_value"]
+        numbers = [Decimal(value["number"])]
+        if value["kind"] not in ("scalar", "comparison") or value["unit_code"] != "percent" or any(number > 100 for number in numbers):
+            _fail(path, "XRD-estimated crystallinity must be a percent scalar/comparison no greater than 100")
     from ._extension_contract import validate as validate_extension
     validate_extension(prop, _fail)
     from ._water_absorption_contract import validate as validate_water_absorption
@@ -1119,12 +1447,20 @@ def _validate_property(prop):
     validate_cell_anisotropy(prop, _fail)
     from ._dsc_enthalpy_contract import validate as validate_dsc_enthalpy
     validate_dsc_enthalpy(prop, _fail)
+    from ._dsc_crystallization_enthalpy_contract import validate as validate_dsc_crystallization_enthalpy
+    validate_dsc_crystallization_enthalpy(prop, _fail)
     from ._complex_viscosity_contract import validate as validate_complex_viscosity
     validate_complex_viscosity(prop, _fail, _numeric_token_matches)
     from ._continuous_shear_contract import validate as validate_continuous_shear
     validate_continuous_shear(prop, _fail, _numeric_token_matches, _validate_temperature_value)
     from ._elemental_content_contract import validate as validate_elemental_content
     validate_elemental_content(prop, _fail)
+    from ._epoxy_group_mass_fraction_contract import validate as validate_epoxy_group
+    validate_epoxy_group(prop, _fail)
+    from ._epoxy_group_mass_fraction_contract import validate_conditions as validate_epoxy_group_conditions
+    validate_epoxy_group_conditions(prop, _fail)
+    from ._moisture_sorption_contract import validate as validate_moisture_sorption
+    validate_moisture_sorption(prop, _fail)
     for field in ("specified_mass_loss", "degradation_peak_ordinal", "residue_endpoint_temperature", "mass_reference_basis"):
         if field not in prop:
             continue
@@ -1174,15 +1510,25 @@ def _validate_property(prop):
                 _fail(path, "Work basis needs primary inspected-document condition evidence")
         elif not basis["notes"]:
             _fail(path, "Unknown work reference basis needs an explanatory note")
-    if prop["quantity"] == "shore_a_hardness":
+    if prop["quantity"] in {"shore_a_hardness", "shore_00_hardness"}:
         value = prop["reported_value"]
         numbers = [value["lower"], value["upper"]] if value["kind"] == "interval" else [value["number"]]
         if any(Decimal(number) > 100 for number in numbers):
-            _fail(path, "Shore A central values must be between 0 and 100 inclusive")
+            _fail(path, "Shore hardness values must be between 0 and 100 inclusive")
     if prop["quantity"] == "tensile_stress_at_specified_elongation":
         target = prop["specified_elongation"]
         _validate_value(target, path + ".specified_elongation")
         _require_tag(target["evidence"], "condition", path + ".specified_elongation", source)
+    if prop["quantity"] == "compressive_stress_at_specified_compression":
+        target = prop["specified_compression"]
+        _validate_value(target, path + ".specified_compression", "dimensionless", nonnegative=True)
+        number = Decimal(target["number"])
+        if number > 100:
+            _fail(path, "specified compression deflection must be between 0 and 100 percent inclusive")
+        _require_tag(target["evidence"], "condition", path + ".specified_compression", source)
+        if not any(item["url"] == prop["source_document"]["url"]
+                   for item in _tagged(target["evidence"], "condition", source)):
+            _fail(path, "specified compression needs primary inspected-document condition evidence")
     if (prop["density_basis"] is not None) != (prop["quantity"] in {"mass_density", "basic_wood_density"}):
         _fail(path, "density_basis required only for density")
     for tag in ("reported_value", "classification"):
@@ -1211,8 +1557,12 @@ def _validate_property(prop):
             _fail(path, "recorded hash requires digest and null hash note")
     elif doc["sha256"] is not None or doc["hash_note"] is None:
         _fail(path, "unavailable/not-retained hash requires null digest and explanation")
-    if prop["verification"]["source_inspection_scope"] != doc["inspection_scope"]:
-        _fail(path, "verification and document inspection scope disagree")
+    # Preserve both statements verbatim when their wording diverges, but make
+    # the retained disagreement explicit so unrelated mismatches still fail.
+    scope_wording_differs = prop["verification"]["source_inspection_scope"] != doc["inspection_scope"]
+    relation_marked = prop["verification"].get("inspection_scope_relation") == "different_wording_preserved"
+    if scope_wording_differs != relation_marked:
+        _fail(path, "inspection-scope wording differences must be explicitly marked as preserved")
     expected_basis = {"published_experimental_reference": "source_reports_measurement",
                       "published_computational_reference": "source_reports_calculation",
                       "published_handbook_reference": "source_reports_compiled_measurements",
@@ -1237,8 +1587,9 @@ def _validate_property(prop):
     is_dsc_normalization = method == "source_reported_dsc_reference_normalization"
     is_ftir_area_ratio = method == "source_reported_ftir_fitted_band_area_ratio"
     is_sec_dispersity = method == "source_reported_sec_molar_mass_dispersity"
-    is_relative_density_calculation = prop["quantity"] == "relative_density" and method == "source_reported_calculation"
-    if is_derived != (is_relative_density_calculation or is_sec_dispersity or is_ftir_area_ratio or is_crystallographic or is_empirical or is_thermal_product or is_thermal_fit or is_dsc_normalization):
+    is_moisture_calculation = method in {"source_reported_moisture_response_fit", "source_reported_moisture_sorption_calculation"}
+    is_source_reported_calculation = method == "source_reported_calculation"
+    if is_derived != (is_sec_dispersity or is_ftir_area_ratio or is_crystallographic or is_empirical or is_thermal_product or is_thermal_fit or is_dsc_normalization or is_moisture_calculation or is_source_reported_calculation):
         _fail(path, "measured-input-derived evidence requires an admitted derivation method")
     is_computational_crystal = method == "source_reported_computational_structure_density"
     if (prop["density_basis"] == "crystallographic") != (is_crystallographic or is_computational_crystal):
@@ -1255,15 +1606,20 @@ def _validate_property(prop):
     if is_molecular_simulation and prop["evidence_kind"] != "published_computational_reference":
         _fail(path, "molecular-simulation density requires computational evidence")
     from ._material_derivation import validate_derivation
-    validate_derivation(prop)
+    from ._sec_molar_mass_contract import applies as applies_sec_contract
+    if sources is not None or not applies_sec_contract(prop):
+        # The lightweight coverage helper has no source registry by design.
+        # Full catalog validation supplies sources and enforces SEC lineage.
+        validate_derivation(prop, sources=sources)
     if prop["quantity"] == "basic_wood_density" and not is_empirical:
         _fail(path, "basic wood density requires an admitted basis-preserving derivation profile")
     if method != "source_reported_conventional":
         _require_tag(prop["method_definition"]["evidence"], "classification", path, source)
     is_mean = prop["summary_statistic"] == "reported_mean"
-    if is_mean:
+    is_median = prop["summary_statistic"] == "reported_median"
+    if is_mean or is_median:
         if prop["reporting_basis"] != "reported_summary" or prop["reported_value"]["kind"] != "scalar":
-            _fail(path, "reported mean requires scalar reported_summary")
+            _fail(path, "reported mean or median requires scalar reported_summary")
         _require_tag(prop["evidence"], "summary_statistic", path, source)
     uncertainty = prop["uncertainty"]
     if uncertainty is not None:
@@ -1274,9 +1630,22 @@ def _validate_property(prop):
             _fail(path, "reported uncertainty requires a scalar central result")
         if kind == "reported_measures":
             _validate_reported_measures(prop, path)
+        elif kind == "reported_relative_expanded_uncertainty":
+            if (prop["quantity"] != "thermal_diffusivity"
+                    or uncertainty["unit_code"] != "%"
+                    or uncertainty["unit_text"] != "% relative expanded uncertainty"
+                    or Decimal(uncertainty["number"]) < 0
+                    or Decimal(uncertainty["coverage_factor"]) <= 0):
+                _fail(path, "relative expanded uncertainty requires thermal diffusivity, percent units and a positive coverage factor")
+            _require_tag(uncertainty["evidence"], "uncertainty", path, source)
+        elif kind == "reported_relative_plus_minus_unspecified":
+            if (prop["quantity"] != "hardness" or uncertainty["unit_code"] != "percent"
+                    or uncertainty["unit_text"] != "%" or Decimal(uncertainty["number"]) < 0):
+                _fail(path, "relative ± percentage is currently admitted only for source-reported hardness percentages")
+            _require_tag(uncertainty["evidence"], "uncertainty", path, source)
         if kind == "reported_standard_deviation" and not is_mean:
             _fail(path, "SD requires explicit reported mean and uncertainty status")
-        if kind != "reported_measures":
+        if kind not in ("reported_measures", "reported_relative_expanded_uncertainty", "reported_relative_plus_minus_unspecified"):
             if not _absolute_uncertainty_unit_matches(prop, uncertainty["unit_code"]):
                 _fail(path, "uncertainty unit must equal result unit")
             _validate_value(uncertainty, path + ".uncertainty", dimension, nonnegative=True)
@@ -1291,14 +1660,36 @@ def _validate_property(prop):
             for name in ("estimand", "construction"):
                 if uncertainty[name]["status"] == "reported":
                     _require_tag(uncertainty[name]["evidence"], "uncertainty", path + "." + name, source)
-    elif prop["uncertainty_status"] in REPORTED_UNCERTAINTIES:
+    elif prop["uncertainty_status"] in (*REPORTED_UNCERTAINTIES, "reported_relative_expanded_uncertainty"):
         _fail(path, "reported uncertainty status requires its matching nonnull envelope")
     count = prop["sample_count"]
     if count["value"] is not None:
         _require_tag(count["evidence"], "sample_count", path, source)
+    for index, summary in enumerate(prop.get("distribution_summaries", [])):
+        summary_path = f"{path}.distribution_summaries[{index}]"
+        center = prop["reported_value"]
+        if (prop["summary_statistic"] != "reported_median"
+                or prop["reporting_basis"] != "reported_summary"
+                or center["kind"] != "scalar"):
+            _fail(summary_path, "interquartile range requires a scalar reported median")
+        lower, upper = summary["lower"], summary["upper"]
+        for endpoint_name, endpoint in (("lower", lower), ("upper", upper)):
+            endpoint_path = summary_path + "." + endpoint_name
+            if endpoint["unit_code"] != center["unit_code"]:
+                _fail(endpoint_path, "interquartile endpoint unit must equal the linked median unit")
+            if endpoint["unit_text"].strip() not in _UNIT_SPELLINGS[endpoint["unit_code"]]:
+                _fail(endpoint_path, "unit text is not an admitted spelling of unit code")
+            if not _temperature_token_matches(endpoint["value_text"], endpoint["number"]):
+                _fail(endpoint_path, "source text does not preserve endpoint value/precision")
+        if Decimal(lower["number"]) > Decimal(upper["number"]):
+            _fail(summary_path, "interquartile endpoints must be ordered Q1 <= Q3")
+        if summary["sample_count"]["value"] is not None:
+            _require_tag(summary["sample_count"]["evidence"], "sample_count", summary_path, source)
+        _require_tag(summary["evidence"], "summary_statistic", summary_path, source)
     for discrepancy in prop["source_discrepancies"]:
         _require_tag(discrepancy["evidence"], "source_discrepancy", path, source)
-    if "apparent" in prop["source_property_label"].casefold() and prop["quantity"] != "mass_density":
+    if ("apparent" in prop["source_property_label"].casefold()
+            and prop["quantity"] not in {"mass_density", "apparent_porosity"}):
         _fail(path, "source-defined apparent mechanical quantities are deferred")
 
 
@@ -1383,6 +1774,10 @@ def _unique_fact(prop, seen, identity_id=None):
     guard_continuous_shear_cell(prop, seen)
     from ._elemental_content_contract import guard_cell as guard_elemental_content_cell
     guard_elemental_content_cell(prop, seen)
+    from ._roels_table3_contract import guard_cell as guard_roels_table3_cell
+    guard_roels_table3_cell(prop, seen)
+    from ._epoxy_group_mass_fraction_contract import guard_cell as guard_epoxy_group_cell
+    guard_epoxy_group_cell(prop, seen)
     value = prop["reported_value"]
     represented_value = {key: item for key, item in value.items() if key not in {"value_text", "unit_text"}}
     # An omitted optional array and an explicitly empty array encode the same
@@ -1415,6 +1810,8 @@ def _unique_fact(prop, seen, identity_id=None):
         **({"thermal_response": [prop["thermal_response_phase"]["code"],
             prop["thermal_convection"]["regime"] if prop["thermal_convection"]["status"] == "reported" else "unknown"]}
             if "thermal_response_phase" in prop else {}),
+        **({"dsc_crystallization_enthalpy_event": prop["dsc_crystallization_enthalpy_definition"]["thermal_event"]}
+           if "dsc_crystallization_enthalpy_definition" in prop else {}),
         **({"thermal_mass_basis": (["reported", prop["thermal_mass_reference_basis"]["text"]]
                   if prop["thermal_mass_reference_basis"]["status"] == "reported" else ["unknown", None])}
            if "thermal_mass_reference_basis" in prop else {}),
@@ -1427,6 +1824,27 @@ def _unique_fact(prop, seen, identity_id=None):
             "occurrence": prop["thermal_phase_occurrence_ordinal"]["value"],
         }} if prop["quantity"] == "crystallization_peak_temperature" else {}),
     }, sort_keys=True, ensure_ascii=False)
+    if prop["quantity"] == "compressive_stress_at_specified_compression":
+        target = Decimal(prop["specified_compression"]["number"])
+        digits, exponent = list(target.as_tuple().digits), target.as_tuple().exponent
+        while digits and digits[-1] == 0:
+            digits.pop()
+            exponent += 1
+        target_sign = target.as_tuple().sign
+        if not digits:
+            digits, exponent, target_sign = [0], 0, 0
+        source_cell = json.dumps({
+            "state": prop["material_state_id"],
+            "quantity": prop["quantity"],
+            "document": prop["source_document"]["url"],
+            "locators": sorted({entry["locator"] for entry in _tagged(
+                prop["evidence"], "reported_value", prop["source_id"])}),
+            "specified_compression": [target_sign, digits, exponent],
+        }, sort_keys=True, ensure_ascii=False)
+        key = "compression_stress_source_cell:" + source_cell
+        if key in seen:
+            _fail(prop["id"], "duplicate source fact for the same compression stress cell; revise or resolve the source conflict")
+        seen.add(key)
     if prop["quantity"] == "thermal_degradation_rate_peak_temperature":
         # Curation of an unnumbered source cell cannot create a second fact
         # merely by later assigning an ordinal. Numbered peaks remain distinct.
@@ -1454,6 +1872,12 @@ def _unique_fact(prop, seen, identity_id=None):
         key = "dsc_enthalpy:" + _coordinate_fact_base(signature, "dsc_enthalpy_definition")
         if key in seen:
             _fail(prop["id"], "duplicate source fact for the same DSC enthalpy source cell")
+        seen.add(key)
+    if prop["quantity"] == "dsc_reported_crystallization_specific_enthalpy":
+        from ._dsc_crystallization_enthalpy_contract import source_cell_key
+        key = "dsc_crystallization_enthalpy_cell:" + source_cell_key(prop, identity_id)
+        if key in seen:
+            _fail(prop["id"], "duplicate or conflicting value/event classification for the same DSC crystallization enthalpy source cell")
         seen.add(key)
     if prop["quantity"] == "foam_cell_geometric_anisotropy_ratio":
         key = "cell_anisotropy:" + _coordinate_fact_base(signature, "cell_anisotropy_definition")
@@ -1565,7 +1989,7 @@ def _validate_material_catalog(materials, properties, sources, *, property_is_va
         state = indices[2][prop["material_state_id"]]
         identity = indices[0][state["identity_id"]]
         if property_is_valid is None or not property_is_valid(prop, state, identity):
-            _validate_property(prop)
+            _validate_property(prop, source_index)
             validate_derivation(prop, identity, source_index)
         source_class = source_index[prop["source_id"]].get("role", "").casefold()
         if "manufacturer" in source_class and prop["evidence_kind"] != "manufacturer_reference":
@@ -1578,7 +2002,11 @@ def _validate_material_catalog(materials, properties, sources, *, property_is_va
         validate_shear_state_context(prop, state)
         from ._elemental_content_contract import validate_state_context as validate_elemental_state_context
         validate_elemental_state_context(prop, state)
+        from ._epoxy_group_mass_fraction_contract import validate_state_context as validate_epoxy_group_state_context
+        validate_epoxy_group_state_context(prop, state)
         _unique_fact(prop, duplicate_facts, identity["id"])
+    from ._moisture_sorption_contract import validate_groups as validate_moisture_fit_groups
+    validate_moisture_fit_groups(properties["records"], _fail)
 
 
 def resolve_materials(state_ids, materials: dict, properties: dict, sources: dict) -> list[dict]:
@@ -1634,6 +2062,8 @@ def material_coverage(materials: dict, properties: dict) -> dict:
         validate_shear_state_context(prop, state)
         from ._elemental_content_contract import validate_state_context as validate_elemental_state_context
         validate_elemental_state_context(prop, state)
+        from ._epoxy_group_mass_fraction_contract import validate_state_context as validate_epoxy_group_state_context
+        validate_epoxy_group_state_context(prop, state)
         _unique_fact(prop, duplicate_facts, state["identity_id"])
     return {
         "material_identity_count": len(materials["identities"]),
