@@ -45,7 +45,7 @@ The collection includes experimental and computational records. A record count i
 
 ## Language support
 
-English is the default interface language. The CLI and getting-started guides also support Simplified Chinese, Japanese, and German. Select a language with `--lang en|zh|ja|de`.
+English is the default interface language. The `materials-boundaries` CLI and getting-started guides also support Simplified Chinese, Japanese, and German. For localized presentation, use `materials-boundaries --lang zh catalog claims --text` (language codes: `en`, `zh`, `ja`, `de`). The separate `materials-database`, `materials-tension`, and `materials-mechanics` entry points do not accept `--lang` in the current source tree.
 
 - [English getting started](docs/GETTING_STARTED.en.md)
 - [简体中文快速开始](docs/GETTING_STARTED.zh.md)
