@@ -32,6 +32,7 @@ def main():
     assert not any(screen({"name": "zirconium metal"}).values())
     db = Database()
     report = {"snapshot": db.snapshot, "admitted": False}
+    family_keys = {}
     for name in ("sources", "identities", "grades", "states", "properties"):
         rows = getattr(db, name)
         matches = {key: [] for key in screen({})}
@@ -39,8 +40,27 @@ def main():
             for flag, present in screen(row).items():
                 if present:
                     matches[flag].append(key)
+        family_keys[name] = matches["family"]
         report[name] = dict(total=len(rows), hits={k: len(v) for k, v in matches.items()},
                             sample={k: v[:8] for k, v in matches.items() if v})
+    # Follow references as well as text: a state or property can mention
+    # zirconia without the material itself being a zirconia body.
+    owners = {}
+    for table in ("identities", "states", "properties"):
+        for key in family_keys[table]:
+            row = getattr(db, table)[key]
+            if table == "identities":
+                owner = key
+            else:
+                state = row if table == "states" else db.states[row["material_state_id"]]
+                owner = state["identity_id"]
+            counts = owners.setdefault(owner, {
+                "name": db.identities[owner]["name"],
+                "identities": 0, "states": 0, "properties": 0,
+            })
+            counts[table] += 1
+        assert sum(c[table] for c in owners.values()) == report[table]["hits"]["family"]
+    report["family_mentions_by_owner"] = owners
     print(json.dumps(report, indent=2))
 
 
