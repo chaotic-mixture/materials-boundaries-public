@@ -12,8 +12,17 @@
     "locators": [
       "Sections 2.3.1-2.3.3 and Table 2: matrix, fraction replacement and moulding",
       "Section 2.4.4: tensile method and specimen count",
-      "Section 3.3.1: reference paragraph and CF series paragraph; Figure 5a caption for statistic"
-    ]
+      "Section 3.3.1: reference paragraph and CF series paragraph; Figure 5a caption for statistic",
+      "Table S1 p. 1, Tensile Strength (MPa), rows rPP-F, CF5, CF10, CF20, CF30"
+    ],
+    "supplement": {
+      "url": "https://www.mdpi.com/article/10.3390/polym18222856/s1",
+      "retrieved": "2026-12-31 via publisher Supplementary Material ZIP",
+      "zip_sha256": "2b12626e50000020c6c9a18b1880b7b754f32ea100dab6abfdf477a5d20fce83",
+      "file": "polymers-4673867-supplementary.pdf",
+      "pdf_sha256": "197deae54c73961ac3b82d43e5605e7ac3fbd2dea7f1bc1ae838ed82615485cb",
+      "review": "Same-study cross-check, not independent replication or reviewer approval. Article license recorded above; no separate SI license established. Source files not redistributed."
+    }
   },
   "method": {
     "basis": "Based on ASTM D638-22:2022 as cited; compliance not independently assessed",
@@ -28,7 +37,7 @@
     "independent_batches": null,
     "specimens_per_formulation": 10,
     "statistic": "mean",
-    "dispersion": "Figure 5 reports SD bars. Exact SD not transcribed; supplementary Table S1 not independently verified. Null is not zero.",
+    "dispersion": "Published standard deviation (MPa), not standard error, confidence interval or measurement uncertainty. All five means match Section 3.3.1.",
     "exclusions": "No strain, modulus, flexural subgroups, or values digitized from graphics."
   },
   "composition": {
@@ -73,7 +82,7 @@
         "reporting_basis": "reported_summary",
         "determination_basis": "source_reports_measurement"
       },
-      "sd_MPa": null,
+      "sd_MPa": "2.7",
       "derived_retention_percent": 100
     },
     {
@@ -105,7 +114,7 @@
         "reporting_basis": "reported_summary",
         "determination_basis": "source_reports_measurement"
       },
-      "sd_MPa": null,
+      "sd_MPa": "1.9",
       "derived_retention_percent": 93.95
     },
     {
@@ -137,7 +146,7 @@
         "reporting_basis": "reported_summary",
         "determination_basis": "source_reports_measurement"
       },
-      "sd_MPa": null,
+      "sd_MPa": "1.3",
       "derived_retention_percent": 91.53
     },
     {
@@ -169,7 +178,7 @@
         "reporting_basis": "reported_summary",
         "determination_basis": "source_reports_measurement"
       },
-      "sd_MPa": null,
+      "sd_MPa": "2.1",
       "derived_retention_percent": 93.55
     },
     {
@@ -201,7 +210,7 @@
         "reporting_basis": "reported_summary",
         "determination_basis": "source_reports_measurement"
       },
-      "sd_MPa": null,
+      "sd_MPa": "2.8",
       "derived_retention_percent": 94.96
     }
   ],
@@ -210,10 +219,11 @@
     "catalog_snapshot": "d835c5a0ab172f342738eb283790158d5bc939e43aed2bcb8145e0f877d06287",
     "screen": "No case-insensitive match for polym18222856, Cunha, rPP-F or MH1850 in native tables. Not proof of uniqueness. Native catalog has 147 tensile_strength rows.",
     "holds": [
-      "Check Table S1 and reconcile all reported means and SD before promotion.",
+      "Obtain independent review of the source transcription and applicability of reuse terms.",
       "Resolve source-scoped identities and state links. CF30 shares a formulation with the flexural candidate, not specimen geometry. CS10 in examples/recycled-pp is a different fraction. Count the reference once.",
       "Fragments are not full native records. Complete schema, source, rights and independent review checks before inclusion."
     ],
     "interpretation": "CF10 has the lowest reported mean in this series. The increase from CF10 to CF30 does not establish significance or a causal fibre effect: additive shares change too."
-  }
+  },
+  "example_cross_check": "Table S1 p. 1 also agrees with examples/recycled-pp/cross-source.json for CS10 nominal strain at tensile strength (3.4 ± 0.1%). This is not elongation at break. Example review status unchanged."
 }
