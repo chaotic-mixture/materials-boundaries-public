@@ -14,4 +14,19 @@ Units: Table 1 HTML has no visible unit header. MPa is inferred from equation 1 
 
 - Preparation: sinter 1500 °C for 2 h; diamond grinding to nominal 16 × 4.0 × 1.2 mm; #1000 SiC finish and 45° chamfer. The comparison is never glazed versus fired with glaze at 740 °C under vacuum and then polished to remove it. There is no residual layer assumption for a coated-beam calculation.
 - Three-point bending, ISO 6872 as reported, Instron 5967, 12 mm span, crosshead 1.0 mm/s. Do not import the dimensions of the pre-sintered bars or substitute nominal geometry to reconstruct individual loads.
-- Admission holds: verify version history, unit label and statistic definition; resolve finished-body chemistry, phase fractions, lot, final individual dimensions, test temperature and medium. Powder names alone do not identify the sintered material. Check the native source registry and aliases in the full sharded catalog before counting anything. The two surface histories are states, not separate identities.
+- Admission holds: verify the table unit and statistic definition; resolve finished-body chemistry, phase fractions, lot, final individual dimensions, test temperature and medium. Powder names alone do not identify the sintered material. The [native alias screen](zirconia_alias_screen.py) cannot establish novelty from missing trade names. The two surface histories are states, not separate identities.
+
+## Cross-check against the published ANOVA
+
+[Publisher version history](https://www.mdpi.com/1996-1944/18/3/684/notes), checked 2026-12-31 UTC: the original PDF is dated 2025-02-04 12:47 CET, the updated PDF 2025-02-05 08:17 CET and the latest listed HTML update 2026-08-30 19:56 CEST. This check uses that HTML (section 3.3, Tables 1–2), not a comparison of PDF revisions. The log alone does not identify changed results.
+
+Treat the six strengths provisionally as cell means and the six SDs as sample SDs. For the balanced 3 × 2 design, exclude GP and retained glaze. Let m be each material's midpoint across treatments and d its removed-minus-control difference. Let SS(x) denote the sum of squared deviations from the vector's own mean.
+
+| Sum of squares | Calculation | From rounded Table 1 | Published Table 2 |
+|---|---|---:|---:|
+| Material | 20 × SS(m) | 3,664,568.13 | 3,664,159.80 |
+| Surface history | 15 × mean(d)² | 464.82 | 459.56 |
+| Interaction | 5 × SS(d) | 1,994.13 | 1,989.51 |
+| Within cells | 9 × sum of six squared SDs | 844,013.70 | 844,236.02 |
+
+The residual has 6 × (10 − 1) = 54 degrees of freedom; 844,236.02 / 54 rounds to the reported 15,634.00. Under nearest-tenth rounding, shifting all SDs by ±0.05 bounds the within-cell sum at 843,358.635 to 844,669.035. For each between-cell effect, the absolute change in the square root of its sum of squares is at most 0.05 × √60: repeating each cell mean ten times bounds the perturbation norm, and orthogonal projection cannot increase it. Each reported term falls within its separate bound. This is a consistency check, not proof of a joint reconstruction, the original unit, or treatment equivalence. No specimen data were generated.
