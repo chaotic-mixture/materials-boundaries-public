@@ -1,0 +1,78 @@
+{
+  "status": "candidate_only",
+  "independent_review": false,
+  "formal_catalog_delta": 0,
+  "source": {
+    "citation": "Cunha et al., Polymers 18(22), 2856 (2026)",
+    "doi": "10.3390/polym18222856",
+    "url": "https://www.mdpi.com/2073-4360/18/22/2856",
+    "edition": "Publisher HTML, published 2026-11-14, inspected 2026-12-31",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "modifications": "Transcribed and restructured published summary statistics; endpoint mapping and holds are curatorial, not author endorsements.",
+    "locators": [
+      "Section 2.3.2 and Table 2 (formulation)",
+      "Section 2.4.4 (test and endpoint assignment)",
+      "Section 3.3.2 (CF30 paragraph, both numerical summaries; exclusion from group comparison)"
+    ],
+    "supplement_s2_independently_checked": false
+  },
+  "identity": {
+    "scope": "Cunha et al. CF30 only; not CS10, corn stover, or carbon fibre.",
+    "category": "composite",
+    "mass_percent": {
+      "pre-formulated recycled polypropylene rPP-F": 70,
+      "corn-derived fibre-rich fraction CF": 30
+    },
+    "nominal": true,
+    "grade_id": null
+  },
+  "state": {
+    "form": "Injection-moulded rectangular specimens",
+    "processing": "Second compounding step replaces a fraction of rPP-F; no extra MAPP, polypropylene wax or antioxidant added at that step.",
+    "nominal_dimensions_mm": [
+      80,
+      10,
+      4
+    ],
+    "independent_batch_count": null
+  },
+  "protocol": {
+    "mode": "Three-point bending based on ISO 178:2019",
+    "machine": "Shimadzu AGX-V 50 kN",
+    "load_cell_kN": 5,
+    "span_mm": 64,
+    "crosshead_mm_per_min": 2,
+    "conventional_deflection": "Sc = 1.5 times each measured thickness; not a fixed 6 mm",
+    "displacement_basis": "Crosshead estimate; no deflectometer or compliance correction",
+    "test_temperature_C": null,
+    "humidity_percent": null,
+    "unknowns": "Null fields are unresolved in this extraction; do not infer ambient conditions.",
+    "specimens_total": 10
+  },
+  "statistics": "Source-reported mean and standard deviation, not confidence limits or measurement uncertainty. Counts are specimens, not independent batches.",
+  "observations": [
+    {
+      "endpoint": "sigma_fc",
+      "source_property_label": "Flexural stress at conventional deflection",
+      "selection": "Reached Sc without an earlier maximum; later fracture does not change the endpoint.",
+      "n": 8,
+      "mean": "52.2",
+      "sd": "1.09",
+      "unit": "MPa",
+      "native_quantity_candidate": null,
+      "hold": "No exact conventional-deflection stress quantity identified. Do not map to flexural_strength."
+    },
+    {
+      "endpoint": "sigma_fM",
+      "source_property_label": "Flexural strength",
+      "selection": "Maximum reached before Sc; only this subset.",
+      "n": 2,
+      "mean": "50.7",
+      "sd": "1.64",
+      "unit": "MPa",
+      "native_quantity_candidate": "flexural_strength",
+      "hold": "Pressure dimension matches, but this is a selected subgroup, not a whole-formulation strength."
+    }
+  ],
+  "admission": "Keep both descriptive summaries together as one formulation and one protocol. Do not pool, rank, infer a material bound, or include CF30 in the conventional-deflection inferential comparison. Require independent verification, explicit subset-aware queries and native graph validation before admission."
+}
