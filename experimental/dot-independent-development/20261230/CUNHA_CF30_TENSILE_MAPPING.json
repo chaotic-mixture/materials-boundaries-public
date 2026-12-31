@@ -1,0 +1,173 @@
+{
+  "status": "candidate_only",
+  "formal_catalog_delta": 0,
+  "independent_review": false,
+  "baseline_commit": "1068e213a29ea389276e0f37901d12fa0eabb01d",
+  "input": "CUNHA_CF_TENSILE_SERIES.json",
+  "selection": "records[sample=CF30]; method and source including supplement hashes remain in the input. Source statement is a paraphrase.",
+  "scope": "Partial mapping only. All IDs provisional. No separate grade assigned. No link to flexural specimens or other tensile formulations. Do not ingest.",
+  "graph": {
+    "source": {
+      "id": "cunha_2026_polym18222856",
+      "doi": "10.3390/polym18222856"
+    },
+    "identity": {
+      "id": "mat_cunha_2026_cf30",
+      "category": "composite"
+    },
+    "state": {
+      "id": "state_cunha_2026_cf30_injection_type_iv",
+      "identity_id": "mat_cunha_2026_cf30",
+      "grade_id": null,
+      "property_ids": [
+        "refprop_cunha_2026_cf30_type_iv_tensile_strength"
+      ],
+      "evaluation_support": "catalog_only"
+    },
+    "property": {
+      "id": "refprop_cunha_2026_cf30_type_iv_tensile_strength",
+      "material_state_id": "state_cunha_2026_cf30_injection_type_iv",
+      "source_id": "cunha_2026_polym18222856",
+      "quantity": "tensile_strength",
+      "quantity_dimension": "pressure",
+      "source_property_label": "Tensile strength",
+      "reported_value": {
+        "kind": "scalar",
+        "value_text": "47.1",
+        "unit_text": "MPa",
+        "unit_code": "MPa",
+        "number": "47.1"
+      },
+      "evidence_kind": "published_experimental_reference",
+      "reporting_basis": "reported_summary",
+      "determination_basis": "source_reports_measurement",
+      "summary_statistic": "reported_mean",
+      "uncertainty_status": "reported_standard_deviation",
+      "uncertainty": {
+        "type": "reported_standard_deviation",
+        "value_text": "2.8",
+        "unit_text": "MPa",
+        "unit_code": "MPa",
+        "number": "2.8",
+        "scope": "CF30 Type IV tensile specimens only",
+        "coverage_factor": null,
+        "confidence_level": null,
+        "evidence": [
+          {
+            "source_id": "cunha_2026_polym18222856",
+            "url": "https://www.mdpi.com/article/10.3390/polym18222856/s1",
+            "locator": "Table S1 p. 1, Tensile Strength (MPa), rows rPP-F, CF5, CF10, CF20, CF30",
+            "supports": [
+              "uncertainty"
+            ]
+          }
+        ]
+      },
+      "sample_count": {
+        "value": 10,
+        "relation": "exact",
+        "scope": "CF30 Type IV tensile specimens only",
+        "source_statement": "Ten specimens per formulation for tensile testing.",
+        "evidence": [
+          {
+            "source_id": "cunha_2026_polym18222856",
+            "url": "https://www.mdpi.com/2073-4360/18/22/2856",
+            "locator": "Section 2.4.4: tensile method and specimen count",
+            "supports": [
+              "sample_count"
+            ]
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "source_id": "cunha_2026_polym18222856",
+          "url": "https://www.mdpi.com/2073-4360/18/22/2856",
+          "locator": "Section 3.3.1: reference paragraph and CF series paragraph; Figure 5a caption for statistic",
+          "supports": [
+            "reported_value",
+            "summary_statistic"
+          ]
+        },
+        {
+          "source_id": "cunha_2026_polym18222856",
+          "url": "https://www.mdpi.com/article/10.3390/polym18222856/s1",
+          "locator": "Table S1 p. 1, Tensile Strength (MPa), rows rPP-F, CF5, CF10, CF20, CF30",
+          "supports": [
+            "uncertainty"
+          ]
+        },
+        {
+          "source_id": "cunha_2026_polym18222856",
+          "url": "https://www.mdpi.com/2073-4360/18/22/2856",
+          "locator": "Section 2.4.4: tensile method and specimen count",
+          "supports": [
+            "sample_count"
+          ]
+        }
+      ],
+      "evaluation_support": "catalog_only",
+      "universal_bound": false,
+      "engineering_allowable": false
+    }
+  },
+  "missing_required_fields": {
+    "source": [
+      "title",
+      "authors",
+      "year",
+      "urls",
+      "read_status",
+      "license",
+      "role",
+      "claim_notes",
+      "provenance",
+      "bundled_content"
+    ],
+    "identity": [
+      "version",
+      "name",
+      "names",
+      "aliases",
+      "identity_scope",
+      "evidence"
+    ],
+    "state": [
+      "version",
+      "name",
+      "names",
+      "aliases",
+      "source_designation",
+      "state",
+      "source_scope",
+      "evidence"
+    ],
+    "property": [
+      "version",
+      "basis_note",
+      "conditions",
+      "density_basis",
+      "uncertainty_note",
+      "method_definition",
+      "source_discrepancies",
+      "source_document",
+      "scope_note",
+      "verification"
+    ]
+  },
+  "checks": {
+    "contracts": [
+      "schemas/materials.schema.json#/$defs/identity",
+      "schemas/materials.schema.json#/$defs/state",
+      "schemas/sources.schema.json#/properties/records/items",
+      "schemas/reference_properties.schema.json#/$defs/property/oneOf/0"
+    ],
+    "performed": "Compared top-level required keys and present field names; checked identity, bidirectional state/property and evidence/source references. Selected type, pattern, enumeration and required-key checks on supplied property fields include scalar, SD and count. Negative controls rejected n=0 and invalid SD unit code.",
+    "not_performed": "No full JSON Schema or native validation, new database load, collision resolution, scientific review or rights determination. Missing fields are gaps in this mapping, not claims of absence in the paper."
+  },
+  "holds": [
+    "Confirm source and supplement reuse terms separately before admission. The SD locator refers to the supplement, not a second study.",
+    "Resolve aliases, canonical identity and state against the current sharded catalog. Do not infer test temperature, humidity, conditioning or independent batch count.",
+    "Complete the listed fields under the native contract and verify using the repository validator. Keep the SD distinct from uncertainty of the mean."
+  ]
+}
