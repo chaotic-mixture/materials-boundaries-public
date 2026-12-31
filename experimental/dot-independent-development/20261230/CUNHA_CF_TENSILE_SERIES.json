@@ -1,0 +1,219 @@
+{
+  "status": "candidate_only",
+  "independent_review": false,
+  "formal_catalog_delta": 0,
+  "source": {
+    "citation": "Cunha et al., Polymers 18(22), 2856 (2026)",
+    "doi": "10.3390/polym18222856",
+    "url": "https://www.mdpi.com/2073-4360/18/22/2856",
+    "version": "Publisher HTML published 2026-11-14, checked 2026-12-31",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Restructured reported means. Component breakdown and retention are calculations, not additional measurements.",
+    "locators": [
+      "Sections 2.3.1-2.3.3 and Table 2: matrix, fraction replacement and moulding",
+      "Section 2.4.4: tensile method and specimen count",
+      "Section 3.3.1: reference paragraph and CF series paragraph; Figure 5a caption for statistic"
+    ]
+  },
+  "method": {
+    "basis": "Based on ASTM D638-22:2022 as cited; compliance not independently assessed",
+    "specimen": "Injection-moulded Type IV",
+    "machine": "Shimadzu AGX-V",
+    "load_cell_kN": 50,
+    "crosshead_mm_per_min": 1,
+    "extensometer": false,
+    "test_temperature_C": null,
+    "test_humidity_percent": null,
+    "conditioning_before_test": null,
+    "independent_batches": null,
+    "specimens_per_formulation": 10,
+    "statistic": "mean",
+    "dispersion": "Figure 5 reports SD bars. Exact SD not transcribed; supplementary Table S1 not independently verified. Null is not zero.",
+    "exclusions": "No strain, modulus, flexural subgroups, or values digitized from graphics."
+  },
+  "composition": {
+    "matrix_wt_percent": {
+      "rPP": 93.5,
+      "MAPP": 5,
+      "PP_wax": 0.5,
+      "antioxidant": 1
+    },
+    "CF": "Corn-derived fibre-rich fraction, not pure fibre or carbon fibre",
+    "composite_processing": "Vacuum-vented twin-screw compounding, 165 deg C barrel setpoint, 150 rpm, 5 kg/h. Do not assume the reference underwent the same second pass.",
+    "moulding": "180-185 deg C barrel, 190 deg C nozzle, 25 deg C mould; mould temperature is not test temperature.",
+    "calculations": "Each matrix component = matrix share times its matrix wt.% / 100. Retention = 100 times reported mean / 49.6, rounded to 2 decimals. Neither quantity represents an independent test."
+  },
+  "records": [
+    {
+      "sample": "rPP-F",
+      "category": "polymer",
+      "state_key": "cunha2026_rPP-F_injection_type_IV",
+      "nominal_wt_percent": {
+        "rPP_F": 100,
+        "CF": 0
+      },
+      "derived_wt_percent": {
+        "rPP": 93.5,
+        "MAPP": 5,
+        "PP_wax": 0.5,
+        "antioxidant": 1
+      },
+      "property_fragment": {
+        "quantity": "tensile_strength",
+        "quantity_dimension": "pressure",
+        "source_property_label": "Tensile strength",
+        "reported_value": {
+          "kind": "scalar",
+          "value_text": "49.6",
+          "unit_text": "MPa",
+          "unit_code": "MPa",
+          "number": "49.6"
+        },
+        "evidence_kind": "published_experimental_reference",
+        "reporting_basis": "reported_summary",
+        "determination_basis": "source_reports_measurement"
+      },
+      "sd_MPa": null,
+      "derived_retention_percent": 100
+    },
+    {
+      "sample": "CF5",
+      "category": "composite",
+      "state_key": "cunha2026_CF5_injection_type_IV",
+      "nominal_wt_percent": {
+        "rPP_F": 95,
+        "CF": 5
+      },
+      "derived_wt_percent": {
+        "rPP": 88.825,
+        "MAPP": 4.75,
+        "PP_wax": 0.475,
+        "antioxidant": 0.95
+      },
+      "property_fragment": {
+        "quantity": "tensile_strength",
+        "quantity_dimension": "pressure",
+        "source_property_label": "Tensile strength",
+        "reported_value": {
+          "kind": "scalar",
+          "value_text": "46.6",
+          "unit_text": "MPa",
+          "unit_code": "MPa",
+          "number": "46.6"
+        },
+        "evidence_kind": "published_experimental_reference",
+        "reporting_basis": "reported_summary",
+        "determination_basis": "source_reports_measurement"
+      },
+      "sd_MPa": null,
+      "derived_retention_percent": 93.95
+    },
+    {
+      "sample": "CF10",
+      "category": "composite",
+      "state_key": "cunha2026_CF10_injection_type_IV",
+      "nominal_wt_percent": {
+        "rPP_F": 90,
+        "CF": 10
+      },
+      "derived_wt_percent": {
+        "rPP": 84.15,
+        "MAPP": 4.5,
+        "PP_wax": 0.45,
+        "antioxidant": 0.9
+      },
+      "property_fragment": {
+        "quantity": "tensile_strength",
+        "quantity_dimension": "pressure",
+        "source_property_label": "Tensile strength",
+        "reported_value": {
+          "kind": "scalar",
+          "value_text": "45.4",
+          "unit_text": "MPa",
+          "unit_code": "MPa",
+          "number": "45.4"
+        },
+        "evidence_kind": "published_experimental_reference",
+        "reporting_basis": "reported_summary",
+        "determination_basis": "source_reports_measurement"
+      },
+      "sd_MPa": null,
+      "derived_retention_percent": 91.53
+    },
+    {
+      "sample": "CF20",
+      "category": "composite",
+      "state_key": "cunha2026_CF20_injection_type_IV",
+      "nominal_wt_percent": {
+        "rPP_F": 80,
+        "CF": 20
+      },
+      "derived_wt_percent": {
+        "rPP": 74.8,
+        "MAPP": 4,
+        "PP_wax": 0.4,
+        "antioxidant": 0.8
+      },
+      "property_fragment": {
+        "quantity": "tensile_strength",
+        "quantity_dimension": "pressure",
+        "source_property_label": "Tensile strength",
+        "reported_value": {
+          "kind": "scalar",
+          "value_text": "46.4",
+          "unit_text": "MPa",
+          "unit_code": "MPa",
+          "number": "46.4"
+        },
+        "evidence_kind": "published_experimental_reference",
+        "reporting_basis": "reported_summary",
+        "determination_basis": "source_reports_measurement"
+      },
+      "sd_MPa": null,
+      "derived_retention_percent": 93.55
+    },
+    {
+      "sample": "CF30",
+      "category": "composite",
+      "state_key": "cunha2026_CF30_injection_type_IV",
+      "nominal_wt_percent": {
+        "rPP_F": 70,
+        "CF": 30
+      },
+      "derived_wt_percent": {
+        "rPP": 65.45,
+        "MAPP": 3.5,
+        "PP_wax": 0.35,
+        "antioxidant": 0.7
+      },
+      "property_fragment": {
+        "quantity": "tensile_strength",
+        "quantity_dimension": "pressure",
+        "source_property_label": "Tensile strength",
+        "reported_value": {
+          "kind": "scalar",
+          "value_text": "47.1",
+          "unit_text": "MPa",
+          "unit_code": "MPa",
+          "number": "47.1"
+        },
+        "evidence_kind": "published_experimental_reference",
+        "reporting_basis": "reported_summary",
+        "determination_basis": "source_reports_measurement"
+      },
+      "sd_MPa": null,
+      "derived_retention_percent": 94.96
+    }
+  ],
+  "admission": {
+    "baseline": "ad7bf5d5eff4cfd373f51505eb643d3b099f7b58",
+    "catalog_snapshot": "d835c5a0ab172f342738eb283790158d5bc939e43aed2bcb8145e0f877d06287",
+    "screen": "No case-insensitive match for polym18222856, Cunha, rPP-F or MH1850 in native tables. Not proof of uniqueness. Native catalog has 147 tensile_strength rows.",
+    "holds": [
+      "Check Table S1 and reconcile all reported means and SD before promotion.",
+      "Resolve source-scoped identities and state links. CF30 shares a formulation with the flexural candidate, not specimen geometry. CS10 in examples/recycled-pp is a different fraction. Count the reference once.",
+      "Fragments are not full native records. Complete schema, source, rights and independent review checks before inclusion."
+    ],
+    "interpretation": "CF10 has the lowest reported mean in this series. The increase from CF10 to CF30 does not establish significance or a causal fibre effect: additive shares change too."
+  }
+}
