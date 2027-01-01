@@ -34,3 +34,15 @@ To reproduce, search serialized records case-insensitively for PEEK or PEI bound
 The 2026 issue year is not a file version. The [publisher's revision log](https://www.mdpi.com/2073-4360/18/1/113/notes) distinguishes the [initial PDF](https://www.mdpi.com/2073-4360/18/1/113/pdf-vor) (2025-12-30 15:48 CET), [updated PDF](https://www.mdpi.com/2073-4360/18/1/113/pdf) (2025-12-31 12:42 CET) and HTML update (2026-09-02 13:47 CEST).
 
 This screen uses the HTML, not either PDF. Rechecked Table 5 by matching the ordered eight formulation labels and both rows of mean/SD pairs as printed, including decimal precision (16 of 16 pairs matched). Its caption specifies five specimens per formulation for these measures. This is a transcription check, not independent scientific review. The log alone cannot establish whether any result changed. Do not pool file versions as independent experiments. Before admission, archive a permitted version fingerprint and compare Table 5 and test conditions across versions; preserve discrepancies rather than silently replacing values.
+
+### Negative control: a processing hit is not a polymer specimen
+
+At [c977814](https://github.com/chaotic-mixture/materials-boundaries-public/blob/c9778143b34b7343fdd34da18038336b801170f1/materials_boundaries/data/materials.json), search each serialized entry of `records` (not `identities`) for the case-insensitive pattern `(?<![a-z])PEI(?![a-z])`. Group the 14 matching state records by `identity_id` and repeat the test within `state.processing`:
+
+| Identity suffix | Matching states | Also matched in processing |
+| --- | ---: | ---: |
+| `stratasys_ultem9085cg` | 6 | 0 |
+| `slip_cast_silicon_nitride_yb2o3_series` | 7 | 7 |
+| `slip_cast_silicon_nitride_ya_series` | 1 | 1 |
+
+The eight Kimery rows describe ceramic processing ([source 1](https://doi.org/10.1111/ijac.70228), [source 2](https://doi.org/10.1111/ijac.70162)). Keep the processing evidence, but exclude those rows from polymer specimen matches. This classification follows the tested identity, not an inferred expansion of the acronym. The other six rows represent one product, not six identities or a match to 1010P200.
