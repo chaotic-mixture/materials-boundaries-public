@@ -11,6 +11,13 @@ from pathlib import Path
 from reconcile import DIGEST, reconcile, require
 
 
+# Both formulations cite the same paper. A source ID cannot identify a cell.
+IVDRE_COLUMNS = {
+    "refprop_ivdre2024_lpo3_rigid_pur_water_absorption_volume_percentage": "LPO-3",
+    "refprop_ivdre2024_spo1_rigid_pur_water_absorption_volume_percentage": "SPO-1",
+}
+
+
 def compare(record, variant):
     """Reject unexpected edits, including nested ones; never replace conditions wholesale."""
     azami = record["id"] == "refprop_azami2025_vpbs_hm_normalized"
@@ -39,6 +46,14 @@ def compare(record, variant):
 
     visit(candidate, variant)
     require(changes.keys() == paths, record["id"])
+    if record["id"] in IVDRE_COLUMNS:
+        column = IVDRE_COLUMNS[record["id"]]
+        cells = [
+            citation["locator"] for citation in candidate["evidence"]
+            if "reported_value" in citation["supports"] or "uncertainty" in citation["supports"]
+        ]
+        expected = f"Table 10, water-absorption row, {column} column; displayed value and ± token"
+        require(cells == [expected], f"Table 10: expected {column}")
     require(candidate["verification"]["independent_scientific_review"] is False, "review")
     for field, change in changes.items():
         parent = candidate
@@ -51,6 +66,21 @@ def compare(record, variant):
     return changes
 
 
+def check_column_swaps(properties, variants):
+    """Exercise both wrong-column cases in memory, without editing the pinned delta."""
+    left, right = IVDRE_COLUMNS
+    for key, other in ((left, right), (right, left)):
+        swapped = deepcopy(variants[key])
+        swapped["evidence"] = deepcopy(variants[other]["evidence"])
+        try:
+            compare(properties[key], swapped)
+        except ValueError as error:
+            if str(error) != f"Table 10: expected {IVDRE_COLUMNS[key]}":
+                raise
+        else:
+            raise AssertionError(f"Accepted mismatched Table 10 evidence for {key}")
+
+
 if __name__ == "__main__":
     payload = Path(__file__).with_name("delta.json").read_bytes()
     require(hashlib.sha256(payload).hexdigest() == DIGEST, "delta checksum")
@@ -58,4 +88,5 @@ if __name__ == "__main__":
     union = reconcile()
     report = {key: compare(union.properties[key], patch) for key, patch in variants.items()}
     require(sum(map(len, report.values())) == 7, "field count")
+    check_column_swaps(union.properties, variants)
     print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))
