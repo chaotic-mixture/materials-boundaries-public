@@ -1,0 +1,24 @@
+# Printed PEEK/PEI: tensile evidence screen
+
+Candidate only. No identity, grade, state or property added. No independent review.
+
+Conor McCrickard, Adrian Boyd, Krzysztof Rodzen, Edward Archer, Faisal Manzoor and Jawad Ullah, [PEEK/PEI Polymer Blends for Fused Filament Fabrication: Processing, Properties, and Printability](https://doi.org/10.3390/polym18010113), Polymers 18(1), 113 (2026). [Publisher HTML](https://www.mdpi.com/2073-4360/18/1/113) accessed 2027-01-01 UTC, methods and Tables 2 and 5. © 2025 the authors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adaptation: transposed two rows, retained printed precision, omitted strain and force, calculated differences below.
+
+PEEK/PEI by feed mass. Neat endpoints are controls. Both columns are group means ± SD in MPa, n=5 per formulation, not individual measurements. No unit conversion.
+
+| Formulation | Ultimate tensile strength (MPa) | Young's modulus (MPa) |
+|---|---:|---:|
+| PEEK | 74.5 ± 4.04 | 1428 ± 41.8 |
+| 80/20 | 75.6 ± 2.4 | 1338 ± 40.9 |
+| 70/30 | 70.4 ± 6.4 | 1198 ± 65.9 |
+| 60/40 | 70.9 ± 2.4 | 1112 ± 38.3 |
+| 50/50 | 58.4 ± 6.2 | 1039 ± 78.4 |
+| 40/60 | 82.6 ± 5 | 1280 ± 43.5 |
+| 20/80 | 80.3 ± 5.8 | 1238 ± 36.7 |
+| PEI | 94.5 ± 5.97 | 1342 ± 32.2 |
+
+Feedstock: Evonik Vestakeep 2000FP and SABIC Ultem 1010P200 powders dried overnight at 120 °C, manually blended and extruded into filament. Data above are for printed bodies, not filament or resin specifications. SpiderBot 4.0 HT: nozzle 380 °C, bed 180 °C, IR heaters 450 °C, chamber 75 °C, 30 mm/s, 0.2 mm layers, nominal 100% infill (not measured density). Grip areas sanded. ISO 527-2 type 5A, room temperature, Instron 5500R, 5 kN load cell, reported speed 5 mm/min.
+
+The 80/20 blend differs from neat PEEK by +1.1 MPa in strength but −90 MPa in modulus. The 40/60 blend has the highest blend mean strength, not the highest blend modulus. Do not infer statistical significance, a universal optimum or a monotone composition law.
+
+Hold for native identity and source reconciliation, article revision check, print orientation, actual conditioning, strain measurement and modulus fitting interval. Raw data are listed as available on request, not obtained. Do not count eight new materials or treat one paper as independent replication.
