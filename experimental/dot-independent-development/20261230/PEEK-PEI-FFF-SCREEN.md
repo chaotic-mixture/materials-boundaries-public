@@ -22,3 +22,9 @@ Feedstock: Evonik Vestakeep 2000FP and SABIC Ultem 1010P200 powders dried overni
 The 80/20 blend differs from neat PEEK by +1.1 MPa in strength but −90 MPa in modulus. The 40/60 blend has the highest blend mean strength, not the highest blend modulus. Do not infer statistical significance, a universal optimum or a monotone composition law.
 
 Hold for native identity and source reconciliation, article revision check, print orientation, actual conditioning, strain measurement and modulus fitting interval. Raw data are listed as available on request, not obtained. Do not count eight new materials or treat one paper as independent replication.
+
+## Catalog collision check (2027-01-01)
+
+The native base (snapshot `d835c5a0`, 7,324 properties) and the [in-memory reconstruction](../../catalog-reconciliation/20270101/reconcile.py) (7,374 properties) share an important near-match. Searching the base's 5,328 identity records found one matching product: `mat_aniskevich_2023_stratasys_ultem9085cg`. The reconstruction adds no identities. Do **not** use this Stratasys ULTEM 9085 CG product as the neat PEI endpoint here: the paper uses SABIC ULTEM 1010P200 powder and its own filament preparation. A family name does not establish grade equivalence.
+
+To reproduce, search serialized records case-insensitively for PEEK or PEI bounded by nonletters, polyetheretherketone or polyetherimide (allow nonletters between words), Vestakeep, Ultem, 2000FP, 1010P200 and polym18010113. None of the 208 base source rows matched. Inspect linked identities before interpreting state or property hits: a process additive can match the same search without identifying the tested material. A negative text search does not exclude a synonym or an unlinked source. No identity, state or property was added.
