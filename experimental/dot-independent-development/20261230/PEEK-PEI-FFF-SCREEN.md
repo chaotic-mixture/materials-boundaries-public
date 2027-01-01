@@ -57,3 +57,14 @@ The [PMC copy, Table 5, p. 12](https://pmc.ncbi.nlm.nih.gov/articles/PMC12787488
 - The method calls 5 mm/min a “cross-hatch speed”. Keep that wording in provenance. Do not silently assign a crosshead-control mode or derive strain rate from it.
 
 This checks one archived rendering of the same paper. Neither publisher PDF endpoint was accessible for direct comparison, so the PMC copy cannot yet be assigned to either revision. Agreement does not resolve the admission holds above.
+
+## Why the crystallinity comparison changes direction
+
+Use [McCrickard et al., Eq. 1 and Table 4](https://www.mdpi.com/2073-4360/18/1/113) for the first DSC heating of **printed specimens**. Do not mix this with filament measurements or the XRD peak-area estimate. The following arithmetic uses the displayed enthalpies in J/g and the paper's reference of 130 J/g for fully crystalline PEEK. It is a sensitivity check, not another set of measurements.
+
+- **Per mass of PEEK:** 100 × (melting enthalpy − cold-crystallization enthalpy) / (130 × PEEK mass fraction). Where no cold-crystallization peak was reported for these two rows, the calculation subtracts zero without encoding a measured zero. Neat PEEK gives 32.15% from 41.8 J/g. The 80/20 blend gives 35.38% from 36.8 J/g at a nominal PEEK fraction of 0.8.
+- **Per mass of specimen:** omitting the fraction from the denominator gives 28.31% for 80/20, below neat PEEK. This is a derived DSC equivalent, not the paper's reported blend percentage. A larger fraction of the PEEK can crystallize while less crystalline PEEK is present per gram of blend.
+
+Preserve the printed Table 4 values (32% neat, 35% for 80/20). The discussion also mentions 33% for neat PEEK; keep that discrepancy visible rather than averaging the two.
+
+For 20/80, the table reports 4%. Displayed inputs give 100 × (11.4 − 10.2) / (130 × 0.2) = 4.62%. For example, hypothetical inputs 11.36 and 10.24 would display identically at one decimal place but yield 4.31%, rounding to 4%. This demonstrates compatibility, not the actual unrounded inputs. Do not overwrite the source.
