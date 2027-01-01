@@ -54,6 +54,14 @@ def compare(record, variant):
         ]
         expected = f"Table 10, water-absorption row, {column} column; displayed value and ± token"
         require(cells == [expected], f"Table 10: expected {column}")
+        # Preparation is not a substitute for the immersion method.
+        conditioning = candidate["conditions"]["conditioning"]["evidence"]
+        require(any(c["locator"].startswith("§2.7,") and "condition" in c["supports"]
+                    for c in conditioning), "missing cure evidence")
+        for group in (candidate["evidence"], conditioning):
+            methods = [c for c in group if "method" in c["supports"]]
+            require(len(methods) == 1 and methods[0]["locator"].startswith("§2.8,")
+                    and "condition" in methods[0]["supports"], "immersion method")
     require(candidate["verification"]["independent_scientific_review"] is False, "review")
     for field, change in changes.items():
         parent = candidate
