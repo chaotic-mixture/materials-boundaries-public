@@ -46,3 +46,14 @@ At [c977814](https://github.com/chaotic-mixture/materials-boundaries-public/blob
 | `slip_cast_silicon_nitride_ya_series` | 1 | 1 |
 
 The eight Kimery rows describe ceramic processing ([source 1](https://doi.org/10.1111/ijac.70228), [source 2](https://doi.org/10.1111/ijac.70162)). Keep the processing evidence, but exclude those rows from polymer specimen matches. This classification follows the tested identity, not an inferred expansion of the acronym. The other six rows represent one product, not six identities or a match to 1010P200.
+
+## Archived PDF cross-check (2027-01-01 UTC)
+
+The [PMC copy, Table 5, p. 12](https://pmc.ncbi.nlm.nih.gov/articles/PMC12787488/pdf/#page=12) matches all eight ordered formulation labels and all 16 strength/modulus mean–SD pairs above. The check compared trimmed cell strings without numeric rounding after transposing the two property rows. The caption confirms five specimens for these summaries. Strain and maximum force were not part of the comparison.
+
+[Table 2 and the tensile method, pp. 4–5](https://pmc.ncbi.nlm.nih.gov/articles/PMC12787488/pdf/#page=4) agree on all seven print settings, specimen type, machine, load cell, temperature description and reported speed. Two distinctions matter for extraction:
+
+- The 210 °C bed limit is a machine capability, not the 180 °C bedplate setting.
+- The method calls 5 mm/min a “cross-hatch speed”. Keep that wording in provenance. Do not silently assign a crosshead-control mode or derive strain rate from it.
+
+This checks one archived rendering of the same paper. Neither publisher PDF endpoint was accessible for direct comparison, so the PMC copy cannot yet be assigned to either revision. Agreement does not resolve the admission holds above.
