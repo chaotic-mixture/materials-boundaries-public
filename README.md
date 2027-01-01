@@ -6,6 +6,8 @@ Current software release: **v0.38.0**
 
 [Install and release notes](https://github.com/chaotic-mixture/materials-boundaries-public/releases/tag/v0.38.0) · [Database format](docs/DATABASE_FORMAT.md) · [Mechanics and knowledge base](docs/EXECUTABLE_MECHANICS.md) · [Contribute data](docs/DATABASE_CONTRIBUTING.en.md)
 
+[Rebuild the reconciled 7,374-property research snapshot](experimental/catalog-reconciliation/20270101/README.md) · Separate from the default catalog and release. Includes source checks and unresolved metadata variants.
+
 ## Try the database
 
 Python 3.10 or newer is required. Runtime use has no third-party dependencies. Install the project wheel:
