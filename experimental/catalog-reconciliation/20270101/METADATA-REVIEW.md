@@ -10,6 +10,22 @@ Keep **59.4 J/g** as reported normalized melting enthalpy on second heating. Sec
 
 Cross-check from the printed row: 100 × (59.4 − 5.57) / (1 × 110.3) = 48.8033%, rounding to the second-scan 48.8%, not the first-scan 49.7%. The subtraction belongs to crystallinity, not to the stored melting enthalpy. This checks internal consistency only; neither a raw integral nor replicate precision follows from it.
 
+### Blend-only limitation: the neat control cannot resolve normalization
+
+For neat PBS, dividing by a mass fraction of one changes nothing. Do **not** use that agreement to infer the basis of blend enthalpies. Section 3.2 describes dividing PLA melting enthalpy by the PLA fraction, while Table 4 labels only the melting column as normalized. The following are diagnostics, not corrections.
+
+For SSE20, let m = 25.2 and c = 10.3 J/g be the displayed melting and cold-crystallization values, w = 0.80 the PLA mass fraction, and 93 J/g the PLA reference (§2.6). The second scan reports 20.0%.
+
+| Assumption about displayed inputs | Calculation of crystallinity (%) | SSE20 |
+| --- | --- | ---: |
+| Substitute both directly into Eq. 2 | 100(m − c)/(93w) | 20.027 |
+| Both already per gram of PLA | 100(m − c)/93 | 16.022 |
+| Only m per gram of PLA | 100(m − c/w)/93 | 13.253 |
+
+Across both routes at 5, 10, 15, 20 and 40 wt.% PBS, direct substitution agrees to within 0.15 percentage point of all ten printed second-scan results (largest absolute difference ≈ 0.145 at TSSE15). This reproduces the arithmetic, not the underlying mass basis. At TSSE40 the last interpretation even gives −0.179% versus the reported 13.4%; that negative diagnostic is not a measurement.
+
+Preserve the printed labels and values. Until the basis is clarified, do not normalize again, pool across conventions or admit recalculations as independent properties. Section 2.10 reports two DSC replicates at method level; it does not establish how individual Table 4 cells were aggregated.
+
 ## Rigid PUR: keep cure and exposure separate
 
 [Ivdre et al., Polymers 16 (2024) 942](https://doi.org/10.3390/polym16070942), §§2.7–2.8 and Table 10, volume-percent water absorption. Column order is LPO-1 through LPO-3, then SPO-1 through SPO-3.
