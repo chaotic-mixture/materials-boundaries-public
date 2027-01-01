@@ -38,3 +38,14 @@ Preserve the printed labels and values. Until the basis is clarified, do not nor
 Both evidence pairs are supported, but have different roles. Map §2.7 to preparation (24 h room-temperature cure before testing), and §2.8 to test exposure (50 × 50 × 50 mm specimens in water for four days, ISO 2896:2001 as cited). Do not infer a bath temperature from the cure, add the durations as immersion time, or substitute mass percent. Leave n and the meaning of ± unresolved unless specific evidence is linked.
 
 Both publisher HTML versions checked 2027-01-01; [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Selected facts paraphrased and calculation added. Before applying, compare field-level evidence with the target revision, retain previous provenance and rerun native validation and export/reload checks.
+
+## Revision gate for a future overlay
+
+[Contributor guidance](../../../CONTRIBUTING.md) separates scientific record versions from software releases. The pinned alternatives are **partial patches**, not three versioned replacement rows:
+
+| Patch | Explicit record version | Evidence check before promotion |
+|---|---|---|
+| VPBS | 1.0.1 | Compare with the target record first; this number is not a package release. |
+| LPO-3 and SPO-1 | Absent in both patches | Keep each Table 10 column tied to its own result. Cite §2.8 for the method at the top level; retain both §2.7 and §2.8 in `conditions.conditioning.evidence`. |
+
+A direct merge would inherit both foam records' versions despite changing provenance. Do not treat a passing [dry run](audit_metadata.py) as approval of that choice. Before promotion, document whether evidence-only edits require a record revision, check for concurrent edits, and preserve the original snapshot. Reject a swapped LPO/SPO column even if the DOI and source ID match. A corrected citation is not a new measurement.
