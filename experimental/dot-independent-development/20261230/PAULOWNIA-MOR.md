@@ -68,3 +68,32 @@ per-origin valid count or define the parentheses. Preserve the printed
 numbers but leave MOE-specific n and dispersion type unconfirmed. Do not
 infer specimen pairing, compute MOR–MOE correlations from three means or
 treat stiffness as another material identity. No new database records.
+
+## Provenance and density join check
+
+The title and §2 give the same cross label, `Paulownia tomentosa x elongata`.
+Keep that raw string. Expanding the second genus for search does not verify
+a cultivar, reciprocal cross or clone. Glendor Holding GmbH (Kilb, Austria)
+supplied the sawn stock; Austria is not a fourth growing region. Vertical
+loading in §2 describes the apparatus, not a wood anatomical axis. The
+explicit fibre direction there applies to tension, not bending.
+
+Table 2 and §3.1 of the same source (original groups only; kg/m³):
+
+| Origin | n | Bulk density mean | SD | Min | Max |
+|---|---:|---:|---:|---:|---:|
+| Spain | 12 | 266 | 22 | 238 | 297 |
+| Bulgaria | 12 | 250 | 26 | 198 | 307 |
+| Serbia | 12 | 259 | 31 | 201 | 313 |
+
+The equal-count mean of the printed means is 775/3 ≈ 258.33 kg/m³,
+consistent with the reported 258 at whole-unit precision. It is not a
+fourth observation. Section 2 describes weighing and measuring 20 × 20 ×
+10 mm specimens after conditioning and again after 24 h of kiln drying
+(ISO 3131:1996 as cited). Table 2 does not specify which mass and volume
+basis produced each value. The 12% moisture discussion cites [5], not
+measurements of these groups. Leave the basis unresolved.
+
+Matching origins and counts do not establish paired measurements. Do not
+divide individual bending extrema by density extrema or attach these
+densities to individual bending specimens. No catalogue admission.
