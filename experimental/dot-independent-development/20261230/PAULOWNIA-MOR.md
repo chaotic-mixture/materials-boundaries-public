@@ -97,3 +97,29 @@ measurements of these groups. Leave the basis unresolved.
 Matching origins and counts do not establish paired measurements. Do not
 divide individual bending extrema by density extrema or attach these
 densities to individual bending specimens. No catalogue admission.
+
+## Compression: method conflict blocks automatic import
+
+Same article and licence. Table 8, first three original groups, N/mm²;
+the means also agree with the paragraph below the table.
+
+| Origin | n | Mean compressive strength | SD | Min | Max |
+|---|---:|---:|---:|---:|---:|
+| Spain | 12 | 22.53 | 3.17 | 18.7 | 28.12 |
+| Bulgaria | 12 | 18.77 | 1.5 | 16.25 | 21.71 |
+| Serbia | 12 | 21.41 | 4.55 | 14.39 | 32.01 |
+
+Preserve both conflicting citations rather than choosing the one nearest
+the table:
+
+- §2, Table 1 (20 × 20 × 50 mm) and reference [32] identify DIN
+  52185:1976-09 for compression parallel to grain. The §3.6 heading
+  agrees at year precision.
+- The opening sentence of §3.6 instead cites DIN 52188:1979. Reference
+  [33] and §3.7 associate that number with tension, not compression.
+
+Treat 52185 as the better-supported **reported** method, not verified
+compliance. Keep the conflict flag until the protocol or a correction
+settles it. A check for a plausible range alone would miss this error:
+all three means lie between their corresponding extrema. Do not duplicate
+these results under tension or infer a measured grain angle. No admission.
