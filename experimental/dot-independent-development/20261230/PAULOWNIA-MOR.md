@@ -43,3 +43,28 @@ Verify support span, loading rate, orientation, moisture at failure and
 independent tree counts before comparing cohorts. Do not infer 12 distinct
 trees, combine origins, or import the adjacent MOE column as strength.
 Independent scientific review has not been performed.
+
+## Companion measure: flexural stiffness, not strength
+
+Same article, licence and conditioning as above; §2 links both outcomes to
+the bending test. Table 7, first three experimental rows only (N/mm²):
+
+| Origin | Mean flexural MOE | Parenthetical value | Min | Max |
+|---|---:|---:|---:|---:|
+| Spain | 4866.49 | 797.84 | 3580 | 5941 |
+| Bulgaria | 3714.14 | 588.51 | 2685 | 4899 |
+| Serbia | 4532.49 | 900.92 | 2733 | 6492 |
+
+The Spanish mean matches §3.5. The highest observed stiffness is Serbian,
+not Spanish. The 2,651–4,917 interval quoted from reference [5] in the
+article is **not** a validation range for these specimens: imposing that
+upper bound would reject both the Spanish and Serbian maxima. The Spanish
+mean of 1,898.75 in the next row is from reference [36], not a fourth
+cohort measured here.
+
+Table 1 lists 12 specimens for the bending method. Unlike Tables 6 and 8,
+the publisher HTML caption for Table 7 does not explicitly identify the
+per-origin valid count or define the parentheses. Preserve the printed
+numbers but leave MOE-specific n and dispersion type unconfirmed. Do not
+infer specimen pairing, compute MOR–MOE correlations from three means or
+treat stiffness as another material identity. No new database records.
